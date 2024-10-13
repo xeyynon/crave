@@ -31,16 +31,66 @@
 
   <title>Crave</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Loading screen: shown while the app downloads, removed when Flutter
+       draws its first frame. Colours match lib/app/theme.dart. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #FFDE59; }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px;
+      font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #222222;
+      text-align: center;
+    }
+    #loading img { width: 160px; height: 160px; }
+    #loading p { margin: 0; font-size: 18px; }
+    #loading .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #333333;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .spinner { animation: none; }
+    }
+    #loading[data-slow] .spinner { display: none; }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="loading" role="status" aria-live="polite">
+    <img src="assets/assets/brand/logo.png" alt="Crave logo" width="160" height="160">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loading-text">Loading Crave…</p>
+  </div>
+  <noscript>
+    <p style="text-align:center;font-family:sans-serif">Crave needs JavaScript turned on to work.</p>
+  </noscript>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    (function () {
+      var loading = document.getElementById('loading');
+      // Still nothing after 20 s: say so instead of spinning forever.
+      var slow = setTimeout(function () {
+        loading.setAttribute('data-slow', '');
+        document.getElementById('loading-text').textContent =
+          'This is taking longer than usual. Check your connection, then reload the page.';
+      }, 20000);
+      window.addEventListener('flutter-first-frame', function () {
+        clearTimeout(slow);
+        loading.remove();
+      }, { once: true });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
