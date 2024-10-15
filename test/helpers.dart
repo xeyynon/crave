@@ -1,0 +1,13 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A link in the page header (not a button with the same words lower down).
+Finder headerLink(String label) =>
+    find.descendant(of: find.byType(AppBar), matching: find.text(label));
+
+/// Sets the test window to [width] x [height] logical pixels.
+void useWidth(WidgetTester tester, double width, {double height = 800}) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, height);
+  addTearDown(tester.view.reset);
+}

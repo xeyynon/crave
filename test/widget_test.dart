@@ -5,12 +5,7 @@ import 'package:crave/app/app.dart';
 import 'package:crave/app/router.dart';
 import 'package:crave/app/site_scaffold.dart';
 
-/// Sets the test window to [width] x 800 logical pixels.
-void useWidth(WidgetTester tester, double width) {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, 800);
-  addTearDown(tester.view.reset);
-}
+import 'helpers.dart';
 
 void main() {
   testWidgets('home page shows the logo and headline', (tester) async {
@@ -41,15 +36,15 @@ void main() {
     await tester.pumpWidget(const CraveApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Order now'));
+    await tester.tap(headerLink('Order now'));
     await tester.pumpAndSettle();
     expect(find.text('Place your order'), findsOneWidget);
 
-    await tester.tap(find.text('Join as delivery partner'));
+    await tester.tap(headerLink('Join as delivery partner'));
     await tester.pumpAndSettle();
     expect(find.text('Join as a delivery partner'), findsOneWidget);
 
-    await tester.tap(find.text('Survey results').first);
+    await tester.tap(headerLink('Survey results'));
     await tester.pumpAndSettle();
     expect(find.text('The survey results page is being built.'),
         findsOneWidget);
@@ -64,11 +59,12 @@ void main() {
     await tester.pumpWidget(const CraveApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Order now'), findsNothing);
+    expect(headerLink('Order now'), findsNothing);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Order now'));
+    await tester.tap(
+        find.descendant(of: find.byType(Drawer), matching: find.text('Order now')));
     await tester.pumpAndSettle();
 
     expect(find.text('Place your order'), findsOneWidget);
