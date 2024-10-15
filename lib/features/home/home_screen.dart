@@ -1,36 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Home page. For now it shows the brand; the home sections arrive later.
+import 'widgets/about_section.dart';
+import 'widgets/hero_section.dart';
+
+/// Home page: the website's landing page, one section per widget.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 240),
-              child: Image.asset(
-                'assets/brand/logo.png',
-                semanticLabel: 'Crave logo',
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Your campus food, delivered by peers',
-              textAlign: TextAlign.center,
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
+    return const SingleChildScrollView(
+      child: Column(
+        children: [
+          HeroSection(),
+          AboutSection(),
+        ],
       ),
     );
   }
