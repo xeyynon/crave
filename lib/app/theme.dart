@@ -39,4 +39,25 @@ final craveTheme = ThemeData(
     backgroundColor: CraveColors.charcoal,
     foregroundColor: CraveColors.yellow,
   ),
+  // Buttons are at least 48 px tall so they're easy to tap on phones.
+  filledButtonTheme: FilledButtonThemeData(style: _buttonShape),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: _buttonShape.copyWith(
+      foregroundColor: const WidgetStatePropertyAll(CraveColors.charcoal),
+      side: const WidgetStatePropertyAll(
+        BorderSide(color: CraveColors.charcoal, width: 2),
+      ),
+    ),
+  ),
+);
+
+final _buttonShape = ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+  padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+  textStyle: const WidgetStatePropertyAll(
+    TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+  ),
+  shape: WidgetStatePropertyAll(
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+  ),
 );
