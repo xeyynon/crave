@@ -16,8 +16,9 @@ class CraveApp extends StatefulWidget {
 }
 
 class _CraveAppState extends State<CraveApp> {
-  late final GoRouter _router =
-      createRouter(initialLocation: widget.initialLocation);
+  late final GoRouter _router = createRouter(
+    initialLocation: widget.initialLocation,
+  );
 
   @override
   void dispose() {

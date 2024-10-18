@@ -22,8 +22,9 @@ class HeroSection extends StatelessWidget {
     final align = wide ? TextAlign.start : TextAlign.center;
 
     final text = Column(
-      crossAxisAlignment:
-          wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      crossAxisAlignment: wide
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Semantics(
           header: true,
@@ -78,9 +79,7 @@ class HeroSection extends StatelessWidget {
                     logo,
                   ],
                 )
-              : Column(
-                  children: [logo, const SizedBox(height: 16), text],
-                ),
+              : Column(children: [logo, const SizedBox(height: 16), text]),
         ),
       ),
     );

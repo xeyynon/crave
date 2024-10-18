@@ -17,16 +17,19 @@ void main() {
     expect(find.text('Your campus food, delivered by peers'), findsOneWidget);
   });
 
-  testWidgets('header logo stays small enough to fit the header',
-      (tester) async {
+  testWidgets('header logo stays small enough to fit the header', (
+    tester,
+  ) async {
     useWidth(tester, 1200);
     await tester.pumpWidget(const CraveApp());
     await tester.pumpAndSettle();
 
-    final logo = tester.getSize(find.descendant(
-      of: find.byTooltip('Crave home'),
-      matching: find.byType(Image),
-    ));
+    final logo = tester.getSize(
+      find.descendant(
+        of: find.byTooltip('Crave home'),
+        matching: find.byType(Image),
+      ),
+    );
     expect(logo.width, lessThanOrEqualTo(headerLogoSize));
     expect(logo.height, lessThanOrEqualTo(headerLogoSize));
   });
@@ -46,8 +49,10 @@ void main() {
 
     await tester.tap(headerLink('Survey results'));
     await tester.pumpAndSettle();
-    expect(find.text('The survey results page is being built.'),
-        findsOneWidget);
+    expect(
+      find.text('The survey results page is being built.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Crave home'));
     await tester.pumpAndSettle();
@@ -64,7 +69,11 @@ void main() {
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     await tester.tap(
-        find.descendant(of: find.byType(Drawer), matching: find.text('Order now')));
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text('Order now'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Place your order'), findsOneWidget);
@@ -84,7 +93,11 @@ void main() {
   });
 
   test('every header link points to a page', () {
-    expect(navItems.map((i) => i.path),
-        [Routes.home, Routes.order, Routes.signup, Routes.survey]);
+    expect(navItems.map((i) => i.path), [
+      Routes.home,
+      Routes.order,
+      Routes.signup,
+      Routes.survey,
+    ]);
   });
 }

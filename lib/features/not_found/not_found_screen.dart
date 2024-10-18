@@ -18,8 +18,9 @@ class NotFoundScreen extends StatelessWidget {
           children: [
             Text(
               'Page not found',
-              style: textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 12),
             Text(

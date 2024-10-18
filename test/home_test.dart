@@ -49,16 +49,20 @@ void main() {
     (name: 'phone', width: 390.0, height: 844.0),
     (name: 'small phone', width: 360.0, height: 640.0),
   ]) {
-    testWidgets('both hero buttons fit on the first screen (${size.name})',
-        (tester) async {
+    testWidgets('both hero buttons fit on the first screen (${size.name})', (
+      tester,
+    ) async {
       useWidth(tester, size.width, height: size.height);
       await tester.pumpWidget(const CraveApp());
       await tester.pumpAndSettle();
 
       for (final key in [_order, _join]) {
         final rect = tester.getRect(find.byKey(key));
-        expect(rect.bottom, lessThanOrEqualTo(size.height),
-            reason: '$key bottom is ${rect.bottom}');
+        expect(
+          rect.bottom,
+          lessThanOrEqualTo(size.height),
+          reason: '$key bottom is ${rect.bottom}',
+        );
         expect(rect.right, lessThanOrEqualTo(size.width));
       }
       expect(tester.takeException(), isNull);

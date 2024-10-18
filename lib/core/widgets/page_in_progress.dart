@@ -22,11 +22,16 @@ class PageInProgress extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: textTheme.headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
-              Text(note, textAlign: TextAlign.center, style: textTheme.bodyLarge),
+              Text(
+                note,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyLarge,
+              ),
             ],
           ),
         ),
