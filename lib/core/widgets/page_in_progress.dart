@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'scroll_page.dart';
+
 /// Page heading plus one honest line while the page is still being built.
 class PageInProgress extends StatelessWidget {
   const PageInProgress({super.key, required this.title, required this.note});
@@ -11,13 +13,13 @@ class PageInProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Center(
-      child: SingleChildScrollView(
+    return ScrollPage(
+      centered: true,
+      child: Padding(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 title,
