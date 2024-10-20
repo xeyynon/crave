@@ -37,6 +37,7 @@ dependencies:
   go_router: ^18.1.5
   flutter_web_plugins:
     sdk: flutter
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
