@@ -8,21 +8,37 @@ class OrderController extends ChangeNotifier {
 
   final Menu menu;
 
+  /// Most of one item a single order can hold. Shown on screen.
+  static const maxPerItem = 10;
+
+  /// Longest special-instructions note, in characters. Shown on screen.
+  static const maxNoteLength = 120;
+
   FoodLocation? _location;
   Vendor? _vendor;
+  final _quantities = <String, int>{};
+  final _notes = <String, String>{};
 
   FoodLocation? get location => _location;
   Vendor? get vendor => _vendor;
 
-  /// Picking a different food area clears the vendor, because vendors
-  /// belong to one area.
+  /// Total number of items chosen (2 naan + 1 dal = 3).
+  int get itemCount => _quantities.values.fold(0, (a, b) => a + b);
+
+  int quantityOf(MenuItem item) => _quantities[item.id] ?? 0;
+  String noteOf(MenuItem item) => _notes[item.id] ?? '';
+
+  /// Picking a different food area clears the vendor and the items, because
+  /// vendors belong to one area.
   void selectLocation(FoodLocation location) {
     if (identical(location, _location)) return;
     _location = location;
     _vendor = null;
+    _clearItems();
     notifyListeners();
   }
 
+  /// One order comes from one vendor, so changing vendor clears the items.
   void selectVendor(Vendor vendor) {
     final location = _location;
     if (location == null || !location.vendors.contains(vendor)) {
@@ -34,6 +50,62 @@ class OrderController extends ChangeNotifier {
     }
     if (identical(vendor, _vendor)) return;
     _vendor = vendor;
+    _clearItems();
     notifyListeners();
+  }
+
+  void increment(MenuItem item) {
+    _checkSold(item);
+    final now = quantityOf(item);
+    if (now >= maxPerItem) return;
+    _quantities[item.id] = now + 1;
+    notifyListeners();
+  }
+
+  /// Going down to zero also drops the item's note.
+  void decrement(MenuItem item) {
+    _checkSold(item);
+    final now = quantityOf(item);
+    if (now == 0) return;
+    if (now == 1) {
+      _quantities.remove(item.id);
+      _notes.remove(item.id);
+    } else {
+      _quantities[item.id] = now - 1;
+    }
+    notifyListeners();
+  }
+
+  /// Notes only exist for items in the order; extra length is cut off.
+  void setNote(MenuItem item, String note) {
+    _checkSold(item);
+    if (quantityOf(item) == 0) {
+      throw StateError('Add ${item.name} before writing instructions for it');
+    }
+    final clipped = note.length > maxNoteLength
+        ? note.substring(0, maxNoteLength)
+        : note;
+    if (clipped.trim().isEmpty) {
+      _notes.remove(item.id);
+    } else {
+      _notes[item.id] = clipped;
+    }
+    notifyListeners();
+  }
+
+  void _clearItems() {
+    _quantities.clear();
+    _notes.clear();
+  }
+
+  void _checkSold(MenuItem item) {
+    final vendor = _vendor;
+    if (vendor == null || !vendor.items.contains(item)) {
+      throw ArgumentError.value(
+        item.name,
+        'item',
+        'is not on the menu of ${vendor?.name ?? 'no chosen vendor'}',
+      );
+    }
   }
 }
