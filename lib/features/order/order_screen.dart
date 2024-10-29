@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/scroll_page.dart';
 import '../../data/sample_menu.dart';
 import '../../models/menu.dart';
+import 'menu_item_row.dart';
 import 'order_controller.dart';
 
 class OrderScreen extends StatefulWidget {
@@ -101,11 +102,39 @@ class _OrderScreenState extends State<OrderScreen> {
                     ],
                     if (vendor != null) ...[
                       const SizedBox(height: 16),
+                      _StepTitle('Menu at ${vendor.name}'),
                       Text(
-                        'Choosing items from ${vendor.name} is being built. '
-                        'It is not available yet.',
-                        style: textTheme.bodyLarge,
+                        'Up to ${OrderController.maxPerItem} of each item.',
+                        style: textTheme.bodyMedium,
                       ),
+                      const SizedBox(height: 8),
+                      for (final item in vendor.items)
+                        MenuItemRow(
+                          key: ValueKey('item-${item.id}'),
+                          item: item,
+                          order: _order,
+                        ),
+                      const SizedBox(height: 16),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          switch (_order.itemCount) {
+                            0 => 'No items chosen yet.',
+                            1 => '1 item chosen.',
+                            final n => '$n items chosen.',
+                          },
+                          key: const ValueKey('item-count'),
+                          style: textTheme.titleMedium,
+                        ),
+                      ),
+                      if (_order.itemCount > 0) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Choosing your hostel and confirming is being '
+                          'built. It is not available yet.',
+                          style: textTheme.bodyLarge,
+                        ),
+                      ],
                     ],
                   ],
                 );
