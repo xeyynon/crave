@@ -49,6 +49,18 @@ final craveTheme = ThemeData(
       ),
     ),
   ),
+  // Text boxes: white so typed text reads clearly on the yellow page.
+  inputDecorationTheme: const InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(),
+    enabledBorder: OutlineInputBorder(
+      borderSide: BorderSide(color: CraveColors.charcoal),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderSide: BorderSide(color: CraveColors.charcoal, width: 2),
+    ),
+  ),
 );
 
 final _buttonShape = ButtonStyle(
