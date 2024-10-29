@@ -11,3 +11,7 @@ void useWidth(WidgetTester tester, double width, {double height = 800}) {
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
 }
+
+/// The page's own scroll area. Pages can contain other scrollable widgets
+/// (a text box scrolls internally), so scroll helpers must name this one.
+Finder get pageScroll => find.byType(Scrollable).first;

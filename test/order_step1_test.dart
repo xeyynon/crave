@@ -98,11 +98,11 @@ void main() {
       await openOrder(tester);
       await pick(tester, 'location-rock-plaza');
       await pick(tester, 'vendor-swagat');
-      expect(find.textContaining('Choosing items from Swagat'), findsOneWidget);
+      expect(find.text('Menu at Swagat'), findsOneWidget);
 
       await pick(tester, 'location-food-street');
       expect(find.byKey(const ValueKey('vendor-swagat')), findsNothing);
-      expect(find.textContaining('Choosing items from'), findsNothing);
+      expect(find.textContaining('Menu at'), findsNothing);
     });
 
     for (final width in const [1280.0, 360.0]) {
