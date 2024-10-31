@@ -1,6 +1,21 @@
 import 'package:flutter/foundation.dart';
 
+import '../../data/campus.dart';
 import '../../models/menu.dart';
+
+/// Something the order still needs before it can be reviewed.
+/// The order of the values is the order they're shown in.
+enum OrderProblem {
+  noLocation('Choose a food area.'),
+  noVendor('Choose a vendor.'),
+  noItems('Add at least one item.'),
+  noHostel('Choose your hostel.');
+
+  const OrderProblem(this.message);
+
+  /// What the person should do, shown on screen.
+  final String message;
+}
 
 /// What the person has chosen so far while placing an order.
 class OrderController extends ChangeNotifier {
@@ -16,11 +31,34 @@ class OrderController extends ChangeNotifier {
 
   FoodLocation? _location;
   Vendor? _vendor;
+  String? _hostel;
   final _quantities = <String, int>{};
   final _notes = <String, String>{};
 
   FoodLocation? get location => _location;
   Vendor? get vendor => _vendor;
+
+  /// Where to deliver. Kept when the food area or vendor changes.
+  String? get hostel => _hostel;
+
+  /// Everything still missing, in display order. Empty = ready to review.
+  List<OrderProblem> get problems => [
+    if (_location == null) OrderProblem.noLocation,
+    if (_vendor == null) OrderProblem.noVendor,
+    if (itemCount == 0) OrderProblem.noItems,
+    if (_hostel == null) OrderProblem.noHostel,
+  ];
+
+  bool get isReady => problems.isEmpty;
+
+  void selectHostel(String hostel) {
+    if (!Hostels.all.contains(hostel)) {
+      throw ArgumentError.value(hostel, 'hostel', 'is not a hostel block');
+    }
+    if (hostel == _hostel) return;
+    _hostel = hostel;
+    notifyListeners();
+  }
 
   /// Total number of items chosen (2 naan + 1 dal = 3).
   int get itemCount => _quantities.values.fold(0, (a, b) => a + b);
