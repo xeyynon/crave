@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
 import '../../core/widgets/scroll_page.dart';
 import '../../data/campus.dart';
 import '../../models/menu.dart';
@@ -13,10 +15,6 @@ class OrderScreen extends StatefulWidget {
   static const sampleNote =
       'Sample menu and prices. Ordering is a demo: no food is ordered or '
       'delivered.';
-
-  static const readyNote =
-      'Your order is complete. The order summary is being built and is not '
-      'available yet.';
 
   @override
   State<OrderScreen> createState() => _OrderScreenState();
@@ -146,20 +144,15 @@ class _OrderScreenState extends State<OrderScreen> {
                 ],
                 FilledButton(
                   key: const ValueKey('review-order'),
-                  onPressed: () => setState(() => _reviewPressed = true),
+                  onPressed: () {
+                    if (order.isReady) {
+                      context.go(Routes.orderReview);
+                    } else {
+                      setState(() => _reviewPressed = true);
+                    }
+                  },
                   child: const Text('Review order'),
                 ),
-                if (_reviewPressed && problems.isEmpty) ...[
-                  const SizedBox(height: 16),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      OrderScreen.readyNote,
-                      key: const ValueKey('ready-note'),
-                      style: textTheme.bodyLarge,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

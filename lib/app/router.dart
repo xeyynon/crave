@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/home/home_screen.dart';
 import '../features/not_found/not_found_screen.dart';
 import '../features/order/order_screen.dart';
+import '../features/order/review_screen.dart';
 import '../features/signup/signup_screen.dart';
 import '../features/survey/survey_screen.dart';
 import 'site_scaffold.dart';
@@ -12,8 +13,17 @@ import 'site_scaffold.dart';
 abstract final class Routes {
   static const home = '/';
   static const order = '/order';
+  static const orderReview = '/order/review';
   static const signup = '/signup';
   static const survey = '/survey';
+}
+
+/// Whether the header link for [linkPath] belongs to the page at
+/// [currentPath]: "Order now" stays marked on /order/review too.
+bool isCurrentSection(String linkPath, String? currentPath) {
+  if (currentPath == null) return false;
+  if (linkPath == Routes.home) return currentPath == Routes.home;
+  return currentPath == linkPath || currentPath.startsWith('$linkPath/');
 }
 
 /// One entry per page in the header menu, in display order.
@@ -41,6 +51,15 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
             path: Routes.order,
             builder: (context, state) =>
                 const _Titled('Order - Crave', child: OrderScreen()),
+            routes: [
+              GoRoute(
+                path: 'review',
+                builder: (context, state) => const _Titled(
+                  'Review order - Crave',
+                  child: ReviewScreen(),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: Routes.signup,
