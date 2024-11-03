@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:crave/app/app.dart';
 import 'package:crave/data/sample_menu.dart';
 import 'package:crave/features/order/order_controller.dart';
-import 'package:crave/features/order/order_screen.dart';
 
 import 'helpers.dart';
 
@@ -90,7 +89,7 @@ void main() {
       for (final p in OrderProblem.values) {
         expect(find.text(p.message), findsOneWidget);
       }
-      expect(find.byKey(const ValueKey('ready-note')), findsNothing);
+      expect(find.text('Review your order'), findsNothing);
     });
 
     testWidgets('gaps disappear as they are filled, then the order is ready', (
@@ -111,7 +110,8 @@ void main() {
 
       await chooseHostel(tester, 'MH 4');
       expect(find.byKey(const ValueKey('order-problems')), findsNothing);
-      expect(find.text(OrderScreen.readyNote), findsOneWidget);
+      await tap(tester, 'review-order');
+      expect(find.text('Review your order'), findsOneWidget);
     });
 
     testWidgets('the order is kept after leaving the page and coming back', (
