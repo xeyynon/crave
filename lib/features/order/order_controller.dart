@@ -66,6 +66,31 @@ class OrderController extends ChangeNotifier {
   int quantityOf(MenuItem item) => _quantities[item.id] ?? 0;
   String noteOf(MenuItem item) => _notes[item.id] ?? '';
 
+  /// Chosen items, in the vendor's menu order.
+  List<OrderLine> get lines {
+    final vendor = _vendor;
+    if (vendor == null) return const [];
+    return [
+      for (final item in vendor.items)
+        if (quantityOf(item) > 0)
+          OrderLine(
+            item: item,
+            quantity: quantityOf(item),
+            note: noteOf(item).trim(),
+          ),
+    ];
+  }
+
+  /// Cost of the items, before delivery.
+  Cents get subtotal =>
+      lines.fold(const Cents(0), (sum, line) => sum + line.total);
+
+  /// One flat fee per order (the website's "$2.00"). Nothing to deliver,
+  /// nothing to charge.
+  Cents get deliveryFee => itemCount == 0 ? const Cents(0) : menu.deliveryFee;
+
+  Cents get total => subtotal + deliveryFee;
+
   /// Picking a different food area clears the vendor and the items, because
   /// vendors belong to one area.
   void selectLocation(FoodLocation location) {
@@ -146,4 +171,21 @@ class OrderController extends ChangeNotifier {
       );
     }
   }
+}
+
+/// One chosen item in the order: "2 x Butter Naan, $4.00".
+class OrderLine {
+  const OrderLine({
+    required this.item,
+    required this.quantity,
+    required this.note,
+  });
+
+  final MenuItem item;
+  final int quantity;
+
+  /// Special instructions, already trimmed; empty when there are none.
+  final String note;
+
+  Cents get total => item.price * quantity;
 }
