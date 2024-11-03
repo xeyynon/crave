@@ -47,7 +47,7 @@ class SiteScaffold extends StatelessWidget {
                 for (final item in navItems)
                   _HeaderLink(
                     label: item.label,
-                    current: item.path == currentPath,
+                    current: isCurrentSection(item.path, currentPath),
                     onPressed: () => context.go(item.path),
                   ),
                 const SizedBox(width: 16),
@@ -65,11 +65,11 @@ class SiteScaffold extends StatelessWidget {
                       ListTile(
                         title: Text(
                           item.label,
-                          style: item.path == currentPath
+                          style: isCurrentSection(item.path, currentPath)
                               ? const TextStyle(fontWeight: FontWeight.bold)
                               : null,
                         ),
-                        selected: item.path == currentPath,
+                        selected: isCurrentSection(item.path, currentPath),
                         selectedColor: CraveColors.ink,
                         onTap: () {
                           Navigator.of(context).pop();
@@ -98,20 +98,24 @@ class _HeaderLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      selected: current,
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          foregroundColor: current ? Colors.white : CraveColors.yellow,
-          textStyle: TextStyle(
-            fontSize: 16,
-            fontWeight: current ? FontWeight.bold : FontWeight.normal,
-            decoration: current ? TextDecoration.underline : null,
-            decorationColor: Colors.white,
+    // MergeSemantics puts "selected" on the link itself; without it the
+    // flag landed on the header bar and screen readers never heard it.
+    return MergeSemantics(
+      child: Semantics(
+        selected: current,
+        child: TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: current ? Colors.white : CraveColors.yellow,
+            textStyle: TextStyle(
+              fontSize: 16,
+              fontWeight: current ? FontWeight.bold : FontWeight.normal,
+              decoration: current ? TextDecoration.underline : null,
+              decorationColor: Colors.white,
+            ),
           ),
+          child: Text(label),
         ),
-        child: Text(label),
       ),
     );
   }
