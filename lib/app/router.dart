@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/home/home_screen.dart';
 import '../features/not_found/not_found_screen.dart';
 import '../features/order/order_screen.dart';
+import '../features/order/placed_screen.dart';
 import '../features/order/review_screen.dart';
 import '../features/signup/signup_screen.dart';
 import '../features/survey/survey_screen.dart';
@@ -14,6 +15,7 @@ abstract final class Routes {
   static const home = '/';
   static const order = '/order';
   static const orderReview = '/order/review';
+  static const orderPlaced = '/order/placed';
   static const signup = '/signup';
   static const survey = '/survey';
 }
@@ -57,6 +59,13 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
                 builder: (context, state) => const _Titled(
                   'Review order - Crave',
                   child: ReviewScreen(),
+                ),
+              ),
+              GoRoute(
+                path: 'placed',
+                builder: (context, state) => const _Titled(
+                  'Order placed - Crave',
+                  child: PlacedScreen(),
                 ),
               ),
             ],

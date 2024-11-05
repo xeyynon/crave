@@ -3,9 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
 import '../../core/widgets/scroll_page.dart';
-import '../../models/menu.dart';
-import 'order_controller.dart';
 import 'order_scope.dart';
+import 'order_summary.dart';
 
 /// Summary of the order before placing it: what, from where, to where,
 /// and what it costs.
@@ -14,8 +13,8 @@ class ReviewScreen extends StatelessWidget {
 
   static const sampleNote = 'Sample prices. This is a demo order.';
 
-  static const placeNotReady =
-      'Placing orders is being built. It is not available yet.';
+  static const placeNote =
+      'This places a demo order. Nothing is charged or delivered.';
 
   @override
   Widget build(BuildContext context) {
@@ -47,42 +46,34 @@ class ReviewScreen extends StatelessWidget {
                   if (order.menu.isSample)
                     Text(sampleNote, style: textTheme.bodyMedium),
                   const SizedBox(height: 24),
-                  _Fact(
+                  OrderFact(
                     label: 'From',
                     value: '${order.vendor!.name}, ${order.location!.name}',
                   ),
-                  _Fact(label: 'Deliver to', value: order.hostel!),
+                  OrderFact(label: 'Deliver to', value: order.hostel!),
                   const SizedBox(height: 16),
-                  for (final line in order.lines) _LineRow(line),
-                  const Divider(height: 32),
-                  _MoneyRow(
-                    key: const ValueKey('subtotal'),
-                    label: 'Items',
-                    amount: order.subtotal,
-                  ),
-                  _MoneyRow(
-                    key: const ValueKey('delivery-fee'),
-                    label: 'Delivery fee',
-                    amount: order.deliveryFee,
-                  ),
-                  const SizedBox(height: 4),
-                  _MoneyRow(
-                    key: const ValueKey('total'),
-                    label: 'Total',
-                    amount: order.total,
-                    strong: true,
+                  OrderSummary(
+                    lines: order.lines,
+                    subtotal: order.subtotal,
+                    deliveryFee: order.deliveryFee,
+                    total: order.total,
                   ),
                   const SizedBox(height: 32),
-                  const FilledButton(
-                    key: ValueKey('place-order'),
-                    onPressed: null,
-                    child: Text('Place order'),
-                  ),
-                  const SizedBox(height: 8),
                   Text(
-                    placeNotReady,
+                    placeNote,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    key: const ValueKey('place-order'),
+                    onPressed: () {
+                      // A second tap after placing finds an empty order.
+                      if (!order.isReady) return;
+                      order.placeDemoOrder();
+                      context.go(Routes.orderPlaced);
+                    },
+                    child: const Text('Place order'),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton(
@@ -123,118 +114,6 @@ class _NotReady extends StatelessWidget {
           child: const Text('Back to your order'),
         ),
       ],
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: '$label: ',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            TextSpan(text: value),
-          ],
-        ),
-        style: textTheme.bodyLarge,
-      ),
-    );
-  }
-}
-
-const _tabular = [FontFeature.tabularFigures()];
-
-class _LineRow extends StatelessWidget {
-  const _LineRow(this.line);
-
-  final OrderLine line;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final item = line.item;
-
-    return Padding(
-      key: ValueKey('line-${item.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${line.quantity} × ${item.name}',
-                  style: textTheme.titleMedium,
-                ),
-                Text(
-                  '${item.price.format()} each',
-                  style: textTheme.bodyMedium,
-                ),
-                if (line.note.isNotEmpty)
-                  Text(
-                    'Instructions: ${line.note}',
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Text(
-            line.total.format(),
-            style: textTheme.titleMedium?.copyWith(fontFeatures: _tabular),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MoneyRow extends StatelessWidget {
-  const _MoneyRow({
-    super.key,
-    required this.label,
-    required this.amount,
-    this.strong = false,
-  });
-
-  final String label;
-  final Cents amount;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final base = strong
-        ? Theme.of(context).textTheme.titleLarge
-        : Theme.of(context).textTheme.bodyLarge;
-    final style = base?.copyWith(
-      fontWeight: strong ? FontWeight.bold : null,
-      fontFeatures: _tabular,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(amount.format(), style: style),
-        ],
-      ),
     );
   }
 }

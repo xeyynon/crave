@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../../data/campus.dart';
 import '../../models/menu.dart';
+import 'placed_order.dart';
 
 /// Something the order still needs before it can be reviewed.
 /// The order of the values is the order they're shown in.
@@ -17,11 +20,52 @@ enum OrderProblem {
   final String message;
 }
 
+/// "DEMO-" and four digits. Clearly not a real order number.
+String randomDemoReference([Random? random]) =>
+    'DEMO-${(random ?? Random()).nextInt(9000) + 1000}';
+
 /// What the person has chosen so far while placing an order.
 class OrderController extends ChangeNotifier {
-  OrderController({required this.menu});
+  OrderController({
+    required this.menu,
+    String Function()? newReference,
+    DateTime Function()? clock,
+  }) : _newReference = newReference ?? randomDemoReference,
+       _clock = clock ?? DateTime.now;
 
   final Menu menu;
+  final String Function() _newReference;
+  final DateTime Function() _clock;
+
+  PlacedOrder? _lastPlaced;
+
+  /// The most recent demo order, or null if none was placed yet.
+  PlacedOrder? get lastPlaced => _lastPlaced;
+
+  /// Records a demo order (nothing is sent anywhere) and starts a fresh one.
+  /// The hostel is kept, since it's where the person lives.
+  PlacedOrder placeDemoOrder() {
+    if (!isReady) {
+      throw StateError('Order is not complete: ${problems.join(', ')}');
+    }
+    final placed = PlacedOrder(
+      reference: _newReference(),
+      placedAt: _clock(),
+      vendorName: _vendor!.name,
+      locationName: _location!.name,
+      hostel: _hostel!,
+      lines: lines,
+      subtotal: subtotal,
+      deliveryFee: deliveryFee,
+      total: total,
+    );
+    _lastPlaced = placed;
+    _location = null;
+    _vendor = null;
+    _clearItems();
+    notifyListeners();
+    return placed;
+  }
 
   /// Most of one item a single order can hold. Shown on screen.
   static const maxPerItem = 10;
