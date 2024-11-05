@@ -125,12 +125,12 @@ void main() {
       expect(moneyIn(tester, 'total'), r'$13.50');
     });
 
-    testWidgets('"Place order" is off and says why', (tester) async {
+    testWidgets('says up front that placing is a demo', (tester) async {
       await reviewSampleOrder(tester);
       final place = find.byKey(const ValueKey('place-order'));
       await tester.scrollUntilVisible(place, 200, scrollable: pageScroll);
-      expect(tester.widget<FilledButton>(place).onPressed, isNull);
-      expect(find.text(ReviewScreen.placeNotReady), findsOneWidget);
+      expect(tester.widget<FilledButton>(place).onPressed, isNotNull);
+      expect(find.text(ReviewScreen.placeNote), findsOneWidget);
     });
 
     testWidgets('"Change order" goes back with everything kept', (
