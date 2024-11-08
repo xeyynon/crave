@@ -42,6 +42,19 @@ class OrderController extends ChangeNotifier {
   /// The most recent demo order, or null if none was placed yet.
   PlacedOrder? get lastPlaced => _lastPlaced;
 
+  /// Demo tracking: moves the last placed order to its next step. Does
+  /// nothing once it's delivered. Only ever called by a button press.
+  void advanceDemoDelivery() {
+    final placed = _lastPlaced;
+    if (placed == null) {
+      throw StateError('No order has been placed');
+    }
+    final next = placed.step.next;
+    if (next == null) return;
+    _lastPlaced = placed.withStep(next);
+    notifyListeners();
+  }
+
   /// Records a demo order (nothing is sent anywhere) and starts a fresh one.
   /// The hostel is kept, since it's where the person lives.
   PlacedOrder placeDemoOrder() {
