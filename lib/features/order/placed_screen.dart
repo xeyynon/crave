@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
 import '../../core/widgets/scroll_page.dart';
+import 'demo_tracker.dart';
 import 'order_scope.dart';
 import 'order_summary.dart';
 
@@ -65,7 +66,9 @@ class PlacedScreen extends StatelessWidget {
                     value: '${placed.vendorName}, ${placed.locationName}',
                   ),
                   OrderFact(label: 'Deliver to', value: placed.hostel),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
+                  DemoTracker(placed: placed),
+                  const SizedBox(height: 24),
                   OrderSummary(
                     lines: placed.lines,
                     subtotal: placed.subtotal,
