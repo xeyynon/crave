@@ -74,7 +74,11 @@ void main() {
     await tester.pumpWidget(const CraveApp());
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text(AboutSection.body), 200);
+    await tester.scrollUntilVisible(
+      find.text(AboutSection.body),
+      200,
+      scrollable: pageScroll,
+    );
     expect(find.text('About Crave'), findsOneWidget);
     expect(find.text(AboutSection.body), findsOneWidget);
   });

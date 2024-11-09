@@ -20,7 +20,7 @@ Future<void> openOrder(WidgetTester tester, {double width = 390}) async {
 
 Future<void> pick(WidgetTester tester, String key) async {
   final finder = find.byKey(ValueKey(key));
-  await tester.scrollUntilVisible(finder, 200);
+  await tester.scrollUntilVisible(finder, 200, scrollable: pageScroll);
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }

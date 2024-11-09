@@ -29,21 +29,41 @@ void main() {
     ) async {
       await openHome(tester, width);
 
-      await tester.scrollUntilVisible(find.text('How it works'), 300);
+      await tester.scrollUntilVisible(
+        find.text('How it works'),
+        300,
+        scrollable: pageScroll,
+      );
       for (final step in HowItWorksSection.steps) {
         expect(inSection<HowItWorksSection>(step), findsOneWidget);
       }
 
-      await tester.scrollUntilVisible(find.text('Features'), 300);
+      await tester.scrollUntilVisible(
+        find.text('Features'),
+        300,
+        scrollable: pageScroll,
+      );
       for (final f in FeaturesSection.features) {
-        await tester.scrollUntilVisible(find.text(f.label), 200);
+        await tester.scrollUntilVisible(
+          find.text(f.label),
+          200,
+          scrollable: pageScroll,
+        );
         expect(find.text(f.label), findsOneWidget);
       }
 
       for (final g in BenefitsSection.groups) {
-        await tester.scrollUntilVisible(find.text(g.title), 200);
+        await tester.scrollUntilVisible(
+          find.text(g.title),
+          200,
+          scrollable: pageScroll,
+        );
         for (final p in g.points) {
-          await tester.scrollUntilVisible(inSection<BenefitsSection>(p), 200);
+          await tester.scrollUntilVisible(
+            inSection<BenefitsSection>(p),
+            200,
+            scrollable: pageScroll,
+          );
           expect(inSection<BenefitsSection>(p), findsOneWidget);
         }
       }
@@ -57,7 +77,11 @@ void main() {
     await openHome(tester, 1280);
     final handle = tester.ensureSemantics();
 
-    await tester.scrollUntilVisible(find.text('How it works'), 300);
+    await tester.scrollUntilVisible(
+      find.text('How it works'),
+      300,
+      scrollable: pageScroll,
+    );
     for (var i = 0; i < HowItWorksSection.steps.length; i++) {
       expect(
         find.bySemanticsLabel('Step ${i + 1}: ${HowItWorksSection.steps[i]}'),
@@ -71,7 +95,11 @@ void main() {
     tester,
   ) async {
     await openHome(tester, 1280);
-    await tester.scrollUntilVisible(find.text('How it works'), 300);
+    await tester.scrollUntilVisible(
+      find.text('How it works'),
+      300,
+      scrollable: pageScroll,
+    );
 
     final xs = [
       for (final s in HowItWorksSection.steps)
@@ -90,7 +118,11 @@ void main() {
     final first = FeaturesSection.features[0].label;
     final second = FeaturesSection.features[1].label;
     final third = FeaturesSection.features[2].label;
-    await tester.scrollUntilVisible(find.text(third), 300);
+    await tester.scrollUntilVisible(
+      find.text(third),
+      300,
+      scrollable: pageScroll,
+    );
 
     final y1 = tester
         .getTopLeft(find.byIcon(FeaturesSection.features[0].icon))

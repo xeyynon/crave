@@ -24,7 +24,7 @@ Finder answer(int i) => find.text(FaqSection.faqs[i].answer);
 void main() {
   testWidgets('FAQ: answers start closed', (tester) async {
     await openAt(tester, '/');
-    await tester.scrollUntilVisible(question(2), 300);
+    await tester.scrollUntilVisible(question(2), 300, scrollable: pageScroll);
 
     for (var i = 0; i < FaqSection.faqs.length; i++) {
       expect(question(i), findsOneWidget);
@@ -34,7 +34,7 @@ void main() {
 
   testWidgets('FAQ: opening one question closes the other', (tester) async {
     await openAt(tester, '/');
-    await tester.scrollUntilVisible(question(2), 300);
+    await tester.scrollUntilVisible(question(2), 300, scrollable: pageScroll);
 
     await tester.tap(question(0));
     await tester.pumpAndSettle();
@@ -59,7 +59,7 @@ void main() {
   ) async {
     await openAt(tester, '/');
     final handle = tester.ensureSemantics();
-    await tester.scrollUntilVisible(question(2), 300);
+    await tester.scrollUntilVisible(question(2), 300, scrollable: pageScroll);
 
     Finder header() =>
         find.ancestor(of: question(0), matching: find.byType(Semantics)).first;
@@ -80,7 +80,7 @@ void main() {
   testWidgets('"Sign up to deliver" opens the sign-up page', (tester) async {
     await openAt(tester, '/');
     final button = find.byKey(const ValueKey('join-signup'));
-    await tester.scrollUntilVisible(button, 300);
+    await tester.scrollUntilVisible(button, 300, scrollable: pageScroll);
     expect(find.text(JoinSection.body), findsOneWidget);
 
     await tester.tap(button);
@@ -92,10 +92,16 @@ void main() {
     testWidgets('footer is on $path with all links', (tester) async {
       await openAt(tester, path);
       final credit = find.text(SiteFooter.credit);
-      await tester.scrollUntilVisible(credit, 300);
+      await tester.scrollUntilVisible(credit, 300, scrollable: pageScroll);
 
       for (final link in SiteFooter.links) {
-        expect(find.text(link.label), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(SiteFooter),
+            matching: find.text(link.label),
+          ),
+          findsOneWidget,
+        );
       }
       expect(tester.takeException(), isNull);
     });
