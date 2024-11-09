@@ -31,6 +31,10 @@ final craveTheme = ThemeData(
     onTertiary: Colors.white,
     error: Color(0xFFB3261E),
     onError: Colors.white,
+    // Without these, Flutter falls back to onError (white) for the label of
+    // a hovered text box that has an error: white on light grey, unreadable.
+    errorContainer: Color(0xFFF9DEDC),
+    onErrorContainer: Color(0xFF410E0B),
     surface: CraveColors.yellow,
     onSurface: CraveColors.ink,
   ),
