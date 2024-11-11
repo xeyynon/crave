@@ -55,6 +55,9 @@ final craveTheme = ThemeData(
   ),
   // Text boxes: white so typed text reads clearly on the yellow page.
   inputDecorationTheme: const InputDecorationTheme(
+    // Hints and errors may wrap; one line cut them off on phones.
+    helperMaxLines: 3,
+    errorMaxLines: 3,
     filled: true,
     fillColor: Colors.white,
     border: OutlineInputBorder(),
