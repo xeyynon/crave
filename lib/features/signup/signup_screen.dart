@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/scroll_page.dart';
+import '../../data/campus.dart';
 import 'signup_validation.dart';
 
 /// Delivery-partner sign-up. A demo: nothing is sent and no account is made.
@@ -26,6 +27,7 @@ class _SignupScreenState extends State<SignupScreen> {
   /// After the first press of the button, fields re-check as you type.
   bool _submitted = false;
   bool _showPassword = false;
+  String? _hostel;
 
   /// Set after a successful demo sign-up: the first name to thank.
   String? _doneFor;
@@ -56,6 +58,7 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() {
       _submitted = false;
       _doneFor = null;
+      _hostel = null;
     });
   }
 
@@ -148,6 +151,20 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
             ),
             gap,
+            DropdownButtonFormField<String>(
+              key: const ValueKey('signup-hostel'),
+              initialValue: _hostel,
+              validator: SignupRules.hostel,
+              onChanged: (h) => setState(() => _hostel = h),
+              decoration: const InputDecoration(labelText: 'Hostel block'),
+              items: [
+                _groupHeader("Men's hostels"),
+                for (final h in Hostels.men) _hostelItem(h, "men's hostel"),
+                _groupHeader("Women's hostels"),
+                for (final h in Hostels.women) _hostelItem(h, "women's hostel"),
+              ],
+            ),
+            gap,
             TextFormField(
               key: const ValueKey('signup-password'),
               controller: _password,
@@ -157,6 +174,9 @@ class _SignupScreenState extends State<SignupScreen> {
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
                 labelText: 'Password',
+                helperText:
+                    'At least ${SignupRules.passwordMin} characters. '
+                    'A few words together work well.',
                 suffixIcon: IconButton(
                   tooltip: _showPassword ? 'Hide password' : 'Show password',
                   onPressed: () =>
@@ -224,6 +244,43 @@ class _Done extends StatelessWidget {
             child: const Text('Fill in the form again'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A label inside the hostel list that can't be picked. Hidden from screen
+/// readers, which would announce it as a choice; each option carries its
+/// group in its own label instead.
+DropdownMenuItem<String> _groupHeader(String label) => DropdownMenuItem<String>(
+  enabled: false,
+  child: ExcludeSemantics(child: _GroupLabel(label)),
+);
+
+/// "LH 3" on screen; "LH 3, women's hostel" to screen readers.
+DropdownMenuItem<String> _hostelItem(String hostel, String group) =>
+    DropdownMenuItem<String>(
+      value: hostel,
+      child: Semantics(
+        label: '$hostel, $group',
+        excludeSemantics: true,
+        child: Text(hostel),
+      ),
+    );
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(fontWeight: FontWeight.bold),
       ),
     );
   }

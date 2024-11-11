@@ -1,3 +1,5 @@
+import '../../data/campus.dart';
+
 /// Checks for the sign-up form. Each returns an error message to show
 /// under the field, or null when the value is fine.
 abstract final class SignupRules {
@@ -37,8 +39,26 @@ abstract final class SignupRules {
     return null;
   }
 
+  /// Length is the rule that matters; no forced symbols or capitals
+  /// (current NIST guidance). Long passphrases are welcome.
+  static const passwordMin = 8;
+  static const passwordMax = 64;
+
   static String? password(String? value) {
-    if ((value ?? '').isEmpty) return 'Enter a password.';
+    final v = value ?? '';
+    if (v.isEmpty) return 'Enter a password.';
+    if (v.length < passwordMin) {
+      return 'Use at least $passwordMin characters.';
+    }
+    if (v.length > passwordMax) return 'Use at most $passwordMax characters.';
+    return null;
+  }
+
+  static String? hostel(String? value) {
+    if (value == null) return 'Choose your hostel block.';
+    if (!Hostels.all.contains(value)) {
+      return 'Choose a hostel block from the list.';
+    }
     return null;
   }
 
