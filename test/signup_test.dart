@@ -161,11 +161,11 @@ void main() {
       expect(find.textContaining('successfully signed up'), findsNothing);
     });
 
-    testWidgets('"Fill in the form again" gives an empty form', (tester) async {
+    testWidgets('"Remove my details" gives an empty form', (tester) async {
       await openSignup(tester);
       await fillValid(tester);
       await submit(tester);
-      await tester.tap(find.byKey(const ValueKey('signup-again')));
+      await tester.tap(find.byKey(const ValueKey('signup-forget')));
       await tester.pumpAndSettle();
 
       final name = tester.widget<EditableText>(
@@ -256,13 +256,11 @@ void main() {
       expect(find.textContaining('Gender'), findsNothing);
     });
 
-    testWidgets('"Fill in the form again" also clears the hostel', (
-      tester,
-    ) async {
+    testWidgets('"Remove my details" also clears the hostel', (tester) async {
       await openSignup(tester);
       await fillValid(tester);
       await submit(tester);
-      await tester.tap(find.byKey(const ValueKey('signup-again')));
+      await tester.tap(find.byKey(const ValueKey('signup-forget')));
       await tester.pumpAndSettle();
       expect(find.text('LH 2'), findsNothing);
     });
