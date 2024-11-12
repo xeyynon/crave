@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/widgets/scroll_page.dart';
 import '../../data/campus.dart';
+import 'profile.dart';
 import 'signup_validation.dart';
 
 /// Delivery-partner sign-up. A demo: nothing is sent and no account is made.
@@ -10,7 +11,8 @@ class SignupScreen extends StatefulWidget {
 
   static const demoNote =
       'Sign-up is a demo. Nothing you type is sent anywhere and no account '
-      'is created. Please don\'t use a real password.';
+      'is created. Your details (never your password) are kept in this '
+      'browser only. Please don\'t use a real password.';
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -29,9 +31,6 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _showPassword = false;
   String? _hostel;
 
-  /// Set after a successful demo sign-up: the first name to thank.
-  String? _doneFor;
-
   @override
   void dispose() {
     for (final c in [_name, _email, _roll, _password, _confirm]) {
@@ -43,21 +42,27 @@ class _SignupScreenState extends State<SignupScreen> {
   void _submit() {
     setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) return;
-    final firstName = _name.text.trim().split(RegExp(r'\s+')).first;
-    // Nothing else to do: it's a demo. The password is dropped right away.
+    // The password is dropped right away and never saved.
     _password.clear();
     _confirm.clear();
-    setState(() => _doneFor = firstName);
+    ProfileScope.of(context).save(
+      SavedProfile(
+        name: _name.text.trim(),
+        email: _email.text.trim(),
+        rollNumber: _roll.text.trim().toUpperCase(),
+        hostel: _hostel!,
+      ),
+    );
   }
 
-  void _startOver() {
-    _formKey.currentState?.reset();
+  /// Removes the saved details and shows an empty form.
+  void _forget() {
+    ProfileScope.of(context).forget();
     for (final c in [_name, _email, _roll, _password, _confirm]) {
       c.clear();
     }
     setState(() {
       _submitted = false;
-      _doneFor = null;
       _hostel = null;
     });
   }
@@ -65,6 +70,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final saved = ProfileScope.of(context).profile;
 
     return ScrollPage(
       child: Center(
@@ -87,8 +93,8 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 8),
                 Text(SignupScreen.demoNote, style: textTheme.bodyMedium),
                 const SizedBox(height: 24),
-                if (_doneFor != null)
-                  _Done(firstName: _doneFor!, onStartOver: _startOver)
+                if (saved != null)
+                  _Done(profile: saved, onForget: _forget)
                 else
                   _form(),
               ],
@@ -212,10 +218,15 @@ class _SignupScreenState extends State<SignupScreen> {
 }
 
 class _Done extends StatelessWidget {
-  const _Done({required this.firstName, required this.onStartOver});
+  const _Done({required this.profile, required this.onForget});
 
-  final String firstName;
-  final VoidCallback onStartOver;
+  final SavedProfile profile;
+  final VoidCallback onForget;
+
+  static const savedNote =
+      'No account was created and nothing was sent. Your name, email, roll '
+      'number and hostel are saved in this browser only, so they are here '
+      'next time. Your password was not kept.';
 
   @override
   Widget build(BuildContext context) {
@@ -228,20 +239,16 @@ class _Done extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Thanks, $firstName. Demo sign-up complete.',
+            'Thanks, ${profile.firstName}. Demo sign-up complete.',
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          Text(
-            'No account was created and nothing was sent. Your password '
-            'was not kept.',
-            style: textTheme.bodyLarge,
-          ),
+          Text(savedNote, style: textTheme.bodyLarge),
           const SizedBox(height: 24),
           OutlinedButton(
-            key: const ValueKey('signup-again'),
-            onPressed: onStartOver,
-            child: const Text('Fill in the form again'),
+            key: const ValueKey('signup-forget'),
+            onPressed: onForget,
+            child: const Text('Remove my details from this browser'),
           ),
         ],
       ),
