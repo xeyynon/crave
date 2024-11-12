@@ -15,6 +15,8 @@ class PlacedScreen extends StatelessWidget {
       'This was a demo. No food was ordered, nothing was charged, and nobody '
       'will deliver it.';
 
+  static const savedNote = 'Your demo orders are kept in this browser only.';
+
   @override
   Widget build(BuildContext context) {
     final order = OrderScope.of(context);
@@ -54,6 +56,8 @@ class PlacedScreen extends StatelessWidget {
                   ),
                 ] else ...[
                   Text(demoNote, style: textTheme.bodyLarge),
+                  const SizedBox(height: 4),
+                  Text(savedNote, style: textTheme.bodyMedium),
                   const SizedBox(height: 24),
                   OrderFact(label: 'Demo reference', value: placed.reference),
                   OrderFact(

@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/storage/local_store.dart';
 import '../../data/campus.dart';
 import '../../models/menu.dart';
+import 'order_codec.dart';
 import 'placed_order.dart';
 
 /// Something the order still needs before it can be reviewed.
@@ -26,32 +29,44 @@ String randomDemoReference([Random? random]) =>
 
 /// What the person has chosen so far while placing an order.
 class OrderController extends ChangeNotifier {
+  /// With a [store], the order in progress and the placed orders are
+  /// restored at start and saved after every change.
   OrderController({
     required this.menu,
     String Function()? newReference,
     DateTime Function()? clock,
+    this._store,
   }) : _newReference = newReference ?? randomDemoReference,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now {
+    _restore();
+  }
 
   final Menu menu;
   final String Function() _newReference;
   final DateTime Function() _clock;
+  final LocalStore? _store;
 
-  PlacedOrder? _lastPlaced;
+  /// How many placed orders are kept. Older ones are dropped.
+  static const historyLimit = 20;
+
+  /// Placed demo orders, newest first.
+  final _history = <PlacedOrder>[];
+
+  List<PlacedOrder> get history => List.unmodifiable(_history);
 
   /// The most recent demo order, or null if none was placed yet.
-  PlacedOrder? get lastPlaced => _lastPlaced;
+  PlacedOrder? get lastPlaced => _history.isEmpty ? null : _history.first;
 
   /// Demo tracking: moves the last placed order to its next step. Does
   /// nothing once it's delivered. Only ever called by a button press.
   void advanceDemoDelivery() {
-    final placed = _lastPlaced;
+    final placed = lastPlaced;
     if (placed == null) {
       throw StateError('No order has been placed');
     }
     final next = placed.step.next;
     if (next == null) return;
-    _lastPlaced = placed.withStep(next);
+    _history[0] = placed.withStep(next);
     notifyListeners();
   }
 
@@ -72,7 +87,10 @@ class OrderController extends ChangeNotifier {
       deliveryFee: deliveryFee,
       total: total,
     );
-    _lastPlaced = placed;
+    _history.insert(0, placed);
+    if (_history.length > historyLimit) {
+      _history.removeRange(historyLimit, _history.length);
+    }
     _location = null;
     _vendor = null;
     _clearItems();
@@ -216,6 +234,90 @@ class OrderController extends ChangeNotifier {
   void _clearItems() {
     _quantities.clear();
     _notes.clear();
+  }
+
+  /// Every change is saved straight away (when there's a store).
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _save();
+  }
+
+  void _save() {
+    final store = _store;
+    if (store == null) return;
+    final data = {
+      'draft': {
+        'locationId': _location?.id,
+        'vendorId': _vendor?.id,
+        'hostel': _hostel,
+        'quantities': _quantities,
+        'notes': _notes,
+      },
+      'history': [for (final p in _history) OrderCodec.placedToJson(p)],
+    };
+    store.write(StoreKeys.order, jsonEncode(data)).catchError((Object e) {
+      debugPrint('Could not save the order: $e');
+    });
+  }
+
+  /// Loads what was saved. Anything unreadable or no longer on the menu is
+  /// left out; broken saved data never stops the app from opening.
+  void _restore() {
+    final raw = _store?.read(StoreKeys.order);
+    if (raw == null) return;
+    Map<String, Object?> data;
+    try {
+      data = (jsonDecode(raw) as Map).cast<String, Object?>();
+    } catch (e) {
+      debugPrint('Ignoring unreadable saved order: $e');
+      return;
+    }
+
+    for (final entry in (data['history'] as List? ?? const [])) {
+      if (_history.length >= historyLimit) break;
+      try {
+        _history.add(
+          OrderCodec.placedFromJson((entry as Map).cast<String, Object?>()),
+        );
+      } catch (e) {
+        debugPrint('Skipping an unreadable saved order: $e');
+      }
+    }
+
+    try {
+      final draft = (data['draft']! as Map).cast<String, Object?>();
+      final hostel = draft['hostel'] as String?;
+      if (hostel != null && Hostels.all.contains(hostel)) _hostel = hostel;
+
+      final location = menu.locations
+          .where((l) => l.id == draft['locationId'])
+          .firstOrNull;
+      if (location == null) return;
+      _location = location;
+
+      final vendor = location.vendors
+          .where((v) => v.id == draft['vendorId'])
+          .firstOrNull;
+      if (vendor == null) return;
+      _vendor = vendor;
+
+      final quantities = (draft['quantities'] as Map? ?? const {});
+      final notes = (draft['notes'] as Map? ?? const {});
+      for (final item in vendor.items) {
+        final q = quantities[item.id];
+        if (q is! int || q < 1) continue;
+        _quantities[item.id] = q.clamp(1, maxPerItem);
+        final note = notes[item.id];
+        if (note is String && note.trim().isNotEmpty) {
+          _notes[item.id] = note.length > maxNoteLength
+              ? note.substring(0, maxNoteLength)
+              : note;
+        }
+      }
+    } catch (e) {
+      debugPrint('Ignoring unreadable saved order in progress: $e');
+    }
   }
 
   void _checkSold(MenuItem item) {
