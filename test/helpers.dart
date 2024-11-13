@@ -14,7 +14,7 @@ void useWidth(WidgetTester tester, double width, {double height = 800}) {
 }
 
 /// Opens [path] as if typed in the browser's address bar.
-abstract final class GoRouterHelper {
+abstract final class Nav {
   static void go(WidgetTester tester, String path) =>
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
 }

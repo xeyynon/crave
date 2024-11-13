@@ -156,7 +156,7 @@ void main() {
       await tap(tester, 'next-step');
       await tester.tap(headerLink('Home'));
       await tester.pumpAndSettle();
-      GoRouterHelper.go(tester, Routes.orderPlaced);
+      Nav.go(tester, Routes.orderPlaced);
       await tester.pumpAndSettle();
       expect(find.text('Current status: Preparing'), findsOneWidget);
     });

@@ -92,12 +92,47 @@ void main() {
     expect(find.text('Your campus food, delivered by peers'), findsOneWidget);
   });
 
+  for (final scale in const [1.0, 1.5, 2.0]) {
+    for (final width in const [720.0, 900.0, 1280.0, 1600.0]) {
+      testWidgets('header never overflows: ${width}px at text size $scale', (
+        tester,
+      ) async {
+        useWidth(tester, width);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(const CraveApp());
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        // Either all links are in the header, or the menu button is there.
+        final links = headerLink('My orders').evaluate().isNotEmpty;
+        final menu = find
+            .byTooltip('Open navigation menu')
+            .evaluate()
+            .isNotEmpty;
+        expect(links != menu, isTrue, reason: 'exactly one way to navigate');
+      });
+    }
+  }
+
+  testWidgets('large text on a desktop moves the links into the menu', (
+    tester,
+  ) async {
+    useWidth(tester, 1280);
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const CraveApp());
+    await tester.pumpAndSettle();
+    expect(headerLink('My orders'), findsNothing);
+    expect(find.byTooltip('Open navigation menu'), findsOneWidget);
+  });
+
   test('every header link points to a page', () {
     expect(navItems.map((i) => i.path), [
       Routes.home,
       Routes.order,
       Routes.signup,
       Routes.survey,
+      Routes.orders,
     ]);
   });
 }
