@@ -21,10 +21,15 @@ class BenefitsSection extends StatelessWidget {
     return HomeSection(
       title: 'Benefits',
       child: wide
+          // Each group takes half the row and wraps its own text, so large
+          // text sizes never push the second group off the edge.
           ? Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [items[0], const SizedBox(width: 96), items[1]],
+              children: [
+                Expanded(child: items[0]),
+                const SizedBox(width: 48),
+                Expanded(child: items[1]),
+              ],
             )
           : Column(children: [items[0], const SizedBox(height: 24), items[1]]),
     );
@@ -47,6 +52,7 @@ class _Group extends StatelessWidget {
           header: true,
           child: Text(
             title,
+            textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
@@ -54,7 +60,11 @@ class _Group extends StatelessWidget {
         for (final p in points)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Text(p, style: textTheme.bodyLarge),
+            child: Text(
+              p,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyLarge,
+            ),
           ),
       ],
     );

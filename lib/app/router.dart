@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/home/home_screen.dart';
 import '../features/not_found/not_found_screen.dart';
+import '../features/order/history_screen.dart';
 import '../features/order/order_screen.dart';
 import '../features/order/placed_screen.dart';
 import '../features/order/review_screen.dart';
@@ -16,6 +16,7 @@ abstract final class Routes {
   static const order = '/order';
   static const orderReview = '/order/review';
   static const orderPlaced = '/order/placed';
+  static const orders = '/orders';
   static const signup = '/signup';
   static const survey = '/survey';
 }
@@ -34,7 +35,32 @@ const navItems = [
   (label: 'Order now', path: Routes.order),
   (label: 'Join as delivery partner', path: Routes.signup),
   (label: 'Survey results', path: Routes.survey),
+  (label: 'My orders', path: Routes.orders),
 ];
+
+/// The browser tab title for a page address (null = no such page). Set by
+/// the shared header on every navigation, so going back to a page that was
+/// already open underneath still updates the tab.
+String pageTitle(String? path) {
+  const notFound = 'Page not found - Crave';
+  if (path == null) return notFound;
+  final known = switch (path) {
+    Routes.home => 'Crave',
+    Routes.order => 'Order - Crave',
+    Routes.orderReview => 'Review order - Crave',
+    Routes.orderPlaced => 'Order placed - Crave',
+    Routes.orders => 'My orders - Crave',
+    Routes.signup => 'Sign up - Crave',
+    Routes.survey => 'Survey results - Crave',
+    _ => null,
+  };
+  if (known != null) return known;
+  final prefix = '${Routes.orders}/';
+  if (path.startsWith(prefix) && path.length > prefix.length) {
+    return '${path.substring(prefix.length)} - Crave';
+  }
+  return notFound;
+}
 
 GoRouter createRouter({String initialLocation = Routes.home}) {
   return GoRouter(
@@ -46,63 +72,45 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
         routes: [
           GoRoute(
             path: Routes.home,
-            builder: (context, state) =>
-                const _Titled('Crave', child: HomeScreen()),
+            builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
             path: Routes.order,
-            builder: (context, state) =>
-                const _Titled('Order - Crave', child: OrderScreen()),
+            builder: (context, state) => const OrderScreen(),
             routes: [
               GoRoute(
                 path: 'review',
-                builder: (context, state) => const _Titled(
-                  'Review order - Crave',
-                  child: ReviewScreen(),
-                ),
+                builder: (context, state) => const ReviewScreen(),
               ),
               GoRoute(
                 path: 'placed',
-                builder: (context, state) => const _Titled(
-                  'Order placed - Crave',
-                  child: PlacedScreen(),
-                ),
+                builder: (context, state) => const PlacedScreen(),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.orders,
+            builder: (context, state) => const HistoryScreen(),
+            routes: [
+              GoRoute(
+                path: ':reference',
+                builder: (context, state) =>
+                    PlacedScreen(reference: state.pathParameters['reference']!),
               ),
             ],
           ),
           GoRoute(
             path: Routes.signup,
-            builder: (context, state) =>
-                const _Titled('Sign up - Crave', child: SignupScreen()),
+            builder: (context, state) => const SignupScreen(),
           ),
           GoRoute(
             path: Routes.survey,
-            builder: (context, state) =>
-                const _Titled('Survey results - Crave', child: SurveyScreen()),
+            builder: (context, state) => const SurveyScreen(),
           ),
         ],
       ),
     ],
-    errorBuilder: (context, state) => const SiteScaffold(
-      currentPath: null,
-      child: _Titled('Page not found - Crave', child: NotFoundScreen()),
-    ),
+    errorBuilder: (context, state) =>
+        const SiteScaffold(currentPath: null, child: NotFoundScreen()),
   );
-}
-
-/// Sets the browser tab title for one page.
-class _Titled extends StatelessWidget {
-  const _Titled(this.title, {required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Title(
-      title: title,
-      color: Theme.of(context).colorScheme.primary,
-      child: child,
-    );
-  }
 }
