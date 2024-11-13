@@ -52,7 +52,9 @@ class DemoTracker extends StatelessWidget {
           key: const ValueKey('next-step'),
           onPressed: delivered
               ? null
-              : () => OrderScope.of(context).advanceDemoDelivery(),
+              : () =>
+                    OrderScope.of(context)
+                        .advanceDemoDelivery(reference: placed.reference),
           child: const Text('Next step (demo)'),
         ),
         if (delivered) ...[

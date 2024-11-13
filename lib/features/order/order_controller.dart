@@ -57,17 +57,44 @@ class OrderController extends ChangeNotifier {
   /// The most recent demo order, or null if none was placed yet.
   PlacedOrder? get lastPlaced => _history.isEmpty ? null : _history.first;
 
-  /// Demo tracking: moves the last placed order to its next step. Does
-  /// nothing once it's delivered. Only ever called by a button press.
-  void advanceDemoDelivery() {
-    final placed = lastPlaced;
-    if (placed == null) {
-      throw StateError('No order has been placed');
+  /// The placed order with this demo reference, or null.
+  PlacedOrder? placedByReference(String reference) =>
+      _history.where((p) => p.reference == reference).firstOrNull;
+
+  /// Demo tracking: moves an order (the latest one unless [reference] is
+  /// given) to its next step. Does nothing once it's delivered. Only ever
+  /// called by a button press.
+  void advanceDemoDelivery({String? reference}) {
+    final index = reference == null
+        ? (_history.isEmpty ? -1 : 0)
+        : _history.indexWhere((p) => p.reference == reference);
+    if (index < 0) {
+      throw StateError('No placed order ${reference ?? ''}'.trim());
     }
+    final placed = _history[index];
     final next = placed.step.next;
     if (next == null) return;
-    _history[0] = placed.withStep(next);
+    _history[index] = placed.withStep(next);
     notifyListeners();
+  }
+
+  /// Removes every placed demo order from history (and from this browser).
+  /// The order in progress is kept.
+  void clearHistory() {
+    if (_history.isEmpty) return;
+    _history.clear();
+    notifyListeners();
+  }
+
+  /// A demo reference not already used by an order in history, so each
+  /// order's page address is unique.
+  String _uniqueReference() {
+    final taken = {for (final p in _history) p.reference};
+    for (var i = 0; i < 50; i++) {
+      final candidate = _newReference();
+      if (!taken.contains(candidate)) return candidate;
+    }
+    throw StateError('Could not find an unused demo reference');
   }
 
   /// Records a demo order (nothing is sent anywhere) and starts a fresh one.
@@ -77,7 +104,7 @@ class OrderController extends ChangeNotifier {
       throw StateError('Order is not complete: ${problems.join(', ')}');
     }
     final placed = PlacedOrder(
-      reference: _newReference(),
+      reference: _uniqueReference(),
       placedAt: _clock(),
       vendorName: _vendor!.name,
       locationName: _location!.name,

@@ -31,6 +31,10 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _showPassword = false;
   String? _hostel;
 
+  /// Editing saved details: same form, no password fields (the password
+  /// is never stored, so there's nothing to change).
+  bool _editing = false;
+
   @override
   void dispose() {
     for (final c in [_name, _email, _roll, _password, _confirm]) {
@@ -53,7 +57,27 @@ class _SignupScreenState extends State<SignupScreen> {
         hostel: _hostel!,
       ),
     );
+    setState(() {
+      _editing = false;
+      _submitted = false;
+    });
   }
+
+  void _startEditing(SavedProfile saved) {
+    _name.text = saved.name;
+    _email.text = saved.email;
+    _roll.text = saved.rollNumber;
+    setState(() {
+      _hostel = saved.hostel;
+      _editing = true;
+      _submitted = false;
+    });
+  }
+
+  void _cancelEditing() => setState(() {
+    _editing = false;
+    _submitted = false;
+  });
 
   /// Removes the saved details and shows an empty form.
   void _forget() {
@@ -64,6 +88,7 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() {
       _submitted = false;
       _hostel = null;
+      _editing = false;
     });
   }
 
@@ -84,7 +109,9 @@ class _SignupScreenState extends State<SignupScreen> {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Join as a delivery partner',
+                    _editing
+                        ? 'Edit your details'
+                        : 'Join as a delivery partner',
                     style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -93,8 +120,12 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 8),
                 Text(SignupScreen.demoNote, style: textTheme.bodyMedium),
                 const SizedBox(height: 24),
-                if (saved != null)
-                  _Done(profile: saved, onForget: _forget)
+                if (saved != null && !_editing)
+                  _Done(
+                    profile: saved,
+                    onEdit: () => _startEditing(saved),
+                    onForget: _forget,
+                  )
                 else
                   _form(),
               ],
@@ -170,46 +201,59 @@ class _SignupScreenState extends State<SignupScreen> {
                 for (final h in Hostels.women) _hostelItem(h, "women's hostel"),
               ],
             ),
-            gap,
-            TextFormField(
-              key: const ValueKey('signup-password'),
-              controller: _password,
-              validator: SignupRules.password,
-              obscureText: !_showPassword,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(
-                labelText: 'Password',
-                helperText:
-                    'At least ${SignupRules.passwordMin} characters. '
-                    'A few words together work well.',
-                suffixIcon: IconButton(
-                  tooltip: _showPassword ? 'Hide password' : 'Show password',
-                  onPressed: () =>
-                      setState(() => _showPassword = !_showPassword),
-                  icon: Icon(
-                    _showPassword ? Icons.visibility_off : Icons.visibility,
+            if (!_editing) ...[
+              gap,
+              TextFormField(
+                key: const ValueKey('signup-password'),
+                controller: _password,
+                validator: SignupRules.password,
+                obscureText: !_showPassword,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  helperText:
+                      'At least ${SignupRules.passwordMin} characters. '
+                      'A few words together work well.',
+                  suffixIcon: IconButton(
+                    tooltip: _showPassword ? 'Hide password' : 'Show password',
+                    onPressed: () =>
+                        setState(() => _showPassword = !_showPassword),
+                    icon: Icon(
+                      _showPassword ? Icons.visibility_off : Icons.visibility,
+                    ),
                   ),
                 ),
               ),
-            ),
-            gap,
-            TextFormField(
-              key: const ValueKey('signup-confirm'),
-              controller: _confirm,
-              validator: (v) => SignupRules.confirmPassword(v, _password.text),
-              obscureText: !_showPassword,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
-              onFieldSubmitted: (_) => _submit(),
-              decoration: const InputDecoration(labelText: 'Confirm password'),
-            ),
+              gap,
+              TextFormField(
+                key: const ValueKey('signup-confirm'),
+                controller: _confirm,
+                validator: (v) =>
+                    SignupRules.confirmPassword(v, _password.text),
+                obscureText: !_showPassword,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                onFieldSubmitted: (_) => _submit(),
+                decoration: const InputDecoration(
+                  labelText: 'Confirm password',
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             FilledButton(
               key: const ValueKey('signup-submit'),
               onPressed: _submit,
-              child: const Text('Sign up (demo)'),
+              child: Text(_editing ? 'Save changes' : 'Sign up (demo)'),
             ),
+            if (_editing) ...[
+              const SizedBox(height: 12),
+              OutlinedButton(
+                key: const ValueKey('signup-cancel-edit'),
+                onPressed: _cancelEditing,
+                child: const Text('Cancel'),
+              ),
+            ],
           ],
         ),
       ),
@@ -218,9 +262,14 @@ class _SignupScreenState extends State<SignupScreen> {
 }
 
 class _Done extends StatelessWidget {
-  const _Done({required this.profile, required this.onForget});
+  const _Done({
+    required this.profile,
+    required this.onEdit,
+    required this.onForget,
+  });
 
   final SavedProfile profile;
+  final VoidCallback onEdit;
   final VoidCallback onForget;
 
   static const savedNote =
@@ -244,7 +293,45 @@ class _Done extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(savedNote, style: textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              'Your saved details',
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final (label, value) in [
+            ('Name', profile.name),
+            ('Email', profile.email),
+            ('Roll number', profile.rollNumber),
+            ('Hostel block', profile.hostel),
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '$label: ',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextSpan(text: value),
+                  ],
+                ),
+                style: textTheme.bodyLarge,
+              ),
+            ),
           const SizedBox(height: 24),
+          FilledButton(
+            key: const ValueKey('signup-edit'),
+            onPressed: onEdit,
+            child: const Text('Edit my details'),
+          ),
+          const SizedBox(height: 12),
           OutlinedButton(
             key: const ValueKey('signup-forget'),
             onPressed: onForget,
