@@ -49,10 +49,7 @@ void main() {
 
     await tester.tap(headerLink('Survey results'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('The survey results page is being built.'),
-      findsOneWidget,
-    );
+    expect(find.text('Open the survey results'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Crave home'));
     await tester.pumpAndSettle();
