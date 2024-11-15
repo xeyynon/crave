@@ -6,7 +6,7 @@ class FeaturesSection extends StatelessWidget {
   const FeaturesSection({super.key});
 
   static const features = [
-    (icon: Icons.route_outlined, label: 'Order tracking'),
+    (icon: Icons.route_outlined, label: 'Order status'),
     (icon: Icons.apartment_outlined, label: 'Same-hostel matching'),
     (icon: Icons.savings_outlined, label: 'Low fees'),
     (icon: Icons.schedule_outlined, label: 'Flexible earning opportunity'),

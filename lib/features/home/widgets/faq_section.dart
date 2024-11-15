@@ -17,7 +17,7 @@ class FaqSection extends StatefulWidget {
     ),
     (
       question: 'Is my information safe with Crave?',
-      answer: 'We prioritize your privacy and secure your data.',
+      answer: 'Your details stay in this browser. Nothing is sent to a server.',
     ),
   ];
 

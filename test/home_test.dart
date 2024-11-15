@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(const CraveApp());
     await tester.pumpAndSettle();
 
-    expect(find.text(HeroSection.headline), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-headline')), findsOneWidget);
     expect(find.text(HeroSection.subline), findsOneWidget);
     expect(find.byKey(_order), findsOneWidget);
     expect(find.byKey(_join), findsOneWidget);
@@ -81,5 +81,36 @@ void main() {
     );
     expect(find.text('About Crave'), findsOneWidget);
     expect(find.text(AboutSection.body), findsOneWidget);
+  });
+
+  testWidgets('desktop headline breaks after the comma; phones wrap freely', (
+    tester,
+  ) async {
+    useWidth(tester, 1280);
+    await tester.pumpWidget(const CraveApp());
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('hero-headline'))).data,
+      HeroSection.headlineWide,
+    );
+
+    useWidth(tester, 390, height: 844);
+    await tester.pumpWidget(const CraveApp());
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('hero-headline'))).data,
+      HeroSection.headline,
+    );
+  });
+
+  testWidgets('screen readers hear the headline as one sentence', (
+    tester,
+  ) async {
+    useWidth(tester, 1280);
+    await tester.pumpWidget(const CraveApp());
+    await tester.pumpAndSettle();
+    final handle = tester.ensureSemantics();
+    expect(find.bySemanticsLabel(HeroSection.headline), findsOneWidget);
+    handle.dispose();
   });
 }

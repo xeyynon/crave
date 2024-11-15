@@ -12,6 +12,11 @@ class HeroSection extends StatelessWidget {
   const HeroSection({super.key});
 
   static const headline = 'Your campus food, delivered by peers';
+
+  /// Wide screens break after the comma, so "peers" isn't left alone on
+  /// the second line. Screen readers still hear [headline].
+  static const headlineWide = 'Your campus food,\ndelivered by peers';
+
   static const subline =
       'Easier, faster, and cheaper food delivery, exclusively for students.';
 
@@ -28,8 +33,11 @@ class HeroSection extends StatelessWidget {
       children: [
         Semantics(
           header: true,
+          label: headline,
+          excludeSemantics: true,
           child: Text(
-            headline,
+            wide ? headlineWide : headline,
+            key: const ValueKey('hero-headline'),
             textAlign: align,
             style: (wide ? textTheme.displaySmall : textTheme.headlineMedium)
                 ?.copyWith(fontWeight: FontWeight.bold),
