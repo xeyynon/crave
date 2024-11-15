@@ -21,6 +21,8 @@ abstract final class CraveColors {
 
 final craveTheme = ThemeData(
   useMaterial3: true,
+  // Bundled in assets/fonts (see pubspec.yaml); never fetched from Google.
+  fontFamily: 'Roboto',
   colorScheme: const ColorScheme(
     brightness: Brightness.light,
     primary: CraveColors.charcoal,
