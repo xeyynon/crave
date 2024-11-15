@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/link.dart';
 
 import '../../core/widgets/scroll_page.dart';
 
-/// Survey results: a link to the PDF already published on the Crave
-/// website. The file isn't copied into the app (DEC-012).
+/// Survey results. The original results file holds respondents' contact
+/// details, so it is neither bundled nor linked (DEC-014).
 class SurveyScreen extends StatelessWidget {
   const SurveyScreen({super.key});
 
-  static final pdfUri = Uri.parse('https://crave-self.vercel.app/survey.pdf');
-
   static const intro =
-      'These are the results of our campus survey on student preferences '
-      'for campus food delivery.';
+      'We ran a campus survey on student preferences for campus food '
+      'delivery.';
 
-  /// Measured 2026-12-08: 3,182,242 bytes.
-  static const sizeNote = 'PDF, about 3 MB. Opens in a new tab.';
+  static const notPublished =
+      'The results aren\'t published here yet. The original results file '
+      'includes respondents\' contact details, so it needs a version '
+      'without them first.';
 
   @override
   Widget build(BuildContext context) {
@@ -47,22 +46,12 @@ class SurveyScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 24),
-                Link(
-                  uri: pdfUri,
-                  target: LinkTarget.blank,
-                  builder: (context, followLink) => FilledButton.icon(
-                    key: const ValueKey('survey-pdf'),
-                    onPressed: followLink,
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                    label: const Text('Open the survey results'),
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text(
-                  sizeNote,
+                  notPublished,
+                  key: const ValueKey('survey-not-published'),
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium,
+                  style: textTheme.bodyLarge,
                 ),
               ],
             ),

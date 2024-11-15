@@ -1,6 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:url_launcher/link.dart';
 
 import 'package:crave/app/app.dart';
 import 'package:crave/app/router.dart';
@@ -9,7 +10,7 @@ import 'package:crave/features/survey/survey_screen.dart';
 import 'helpers.dart';
 
 void main() {
-  testWidgets('survey page explains the PDF and links to it in a new tab', (
+  testWidgets('survey page says why results are not shown, with no link', (
     tester,
   ) async {
     useWidth(tester, 390, height: 844);
@@ -17,21 +18,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(SurveyScreen.intro), findsOneWidget);
-    expect(find.text(SurveyScreen.sizeNote), findsOneWidget);
-    expect(find.byKey(const ValueKey('survey-pdf')), findsOneWidget);
-
-    final link = tester.widget<Link>(
-      find.ancestor(
-        of: find.byKey(const ValueKey('survey-pdf')),
-        matching: find.byType(Link),
-      ),
-    );
-    expect(link.uri.toString(), 'https://crave-self.vercel.app/survey.pdf');
-    expect(link.target, LinkTarget.blank);
+    expect(find.text(SurveyScreen.notPublished), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
   });
 
-  test('the PDF is linked, not bundled into the app', () {
-    // Its contents haven't been checked for personal details (DEC-012).
-    expect(SurveyScreen.pdfUri.scheme, 'https');
+  test('no part of the app points to the survey PDF', () {
+    // The PDF holds respondents' email addresses (checked 2026-12-08).
+    final hits = <String>[];
+    for (final dir in ['lib', 'web']) {
+      for (final f in Directory(
+        dir,
+      ).listSync(recursive: true).whereType<File>()) {
+        if (!f.path.endsWith('.dart') && !f.path.endsWith('.html')) continue;
+        if (f.readAsStringSync().contains('survey.pdf')) hits.add(f.path);
+      }
+    }
+    expect(hits, isEmpty);
   });
 }
