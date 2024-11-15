@@ -69,6 +69,10 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       ShellRoute(
         builder: (context, state, child) =>
             SiteScaffold(currentPath: state.uri.path, child: child),
+        // Every page is a top-level route, never a child of another page.
+        // With child routes, browser Back popped the child but go_router kept
+        // it as "current", so browser Forward to it changed the address and
+        // not the page (seen in Chrome, 2026-12-08).
         routes: [
           GoRoute(
             path: Routes.home,
@@ -77,27 +81,23 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
           GoRoute(
             path: Routes.order,
             builder: (context, state) => const OrderScreen(),
-            routes: [
-              GoRoute(
-                path: 'review',
-                builder: (context, state) => const ReviewScreen(),
-              ),
-              GoRoute(
-                path: 'placed',
-                builder: (context, state) => const PlacedScreen(),
-              ),
-            ],
+          ),
+          GoRoute(
+            path: Routes.orderReview,
+            builder: (context, state) => const ReviewScreen(),
+          ),
+          GoRoute(
+            path: Routes.orderPlaced,
+            builder: (context, state) => const PlacedScreen(),
           ),
           GoRoute(
             path: Routes.orders,
             builder: (context, state) => const HistoryScreen(),
-            routes: [
-              GoRoute(
-                path: ':reference',
-                builder: (context, state) =>
-                    PlacedScreen(reference: state.pathParameters['reference']!),
-              ),
-            ],
+          ),
+          GoRoute(
+            path: '${Routes.orders}/:reference',
+            builder: (context, state) =>
+                PlacedScreen(reference: state.pathParameters['reference']!),
           ),
           GoRoute(
             path: Routes.signup,

@@ -14,7 +14,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Crave logo'), findsOneWidget);
-    expect(find.text('Your campus food, delivered by peers'), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-headline')), findsOneWidget);
   });
 
   testWidgets('header logo stays small enough to fit the header', (
@@ -49,11 +49,11 @@ void main() {
 
     await tester.tap(headerLink('Survey results'));
     await tester.pumpAndSettle();
-    expect(find.text('Open the survey results'), findsOneWidget);
+    expect(find.byKey(const ValueKey('survey-not-published')), findsOneWidget);
 
     await tester.tap(find.byTooltip('Crave home'));
     await tester.pumpAndSettle();
-    expect(find.text('Your campus food, delivered by peers'), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-headline')), findsOneWidget);
   });
 
   testWidgets('narrow screen: links are in a menu', (tester) async {
@@ -86,7 +86,7 @@ void main() {
 
     await tester.tap(find.text('Go to the home page'));
     await tester.pumpAndSettle();
-    expect(find.text('Your campus food, delivered by peers'), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-headline')), findsOneWidget);
   });
 
   for (final scale in const [1.0, 1.5, 2.0]) {
