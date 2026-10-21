@@ -26,7 +26,19 @@ class SiteFooter extends StatelessWidget {
         border: Border(top: BorderSide(color: Colors.white24)),
       ),
       padding: EdgeInsets.symmetric(horizontal: wide ? 48 : 24, vertical: 32),
-      child: const _Brand(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Brand(),
+          const SizedBox(height: 16),
+          _FooterLink(
+            key: const ValueKey('footer-portfolio'),
+            uri: portfolioUri,
+            label: 'Portfolio',
+            trailing: Icons.north_east,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -65,6 +77,59 @@ class _Brand extends StatelessWidget {
           style: textTheme.bodyLarge?.copyWith(color: SiteFooter.muted),
         ),
       ],
+    );
+  }
+}
+
+/// A real web link (opens in a new tab; right-click works) styled as text.
+class _FooterLink extends StatelessWidget {
+  const _FooterLink({
+    super.key,
+    required this.uri,
+    required this.label,
+    this.semanticsLabel,
+    this.leading,
+    this.trailing,
+  });
+
+  final Uri uri;
+  final String label;
+  final String? semanticsLabel;
+  final Widget? leading;
+  final IconData? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Link(
+      uri: uri,
+      target: LinkTarget.blank,
+      builder: (context, followLink) => TextButton(
+        onPressed: followLink,
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        child: Semantics(
+          label: semanticsLabel ?? label,
+          excludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (leading != null) ...[
+                leading!,
+                const SizedBox(width: 8),
+              ],
+              Flexible(child: Text(label)),
+              if (trailing != null) ...[
+                const SizedBox(width: 4),
+                Icon(trailing, size: 14),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
