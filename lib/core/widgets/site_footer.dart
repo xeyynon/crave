@@ -3,6 +3,7 @@ import 'package:url_launcher/link.dart';
 
 import '../../app/site_scaffold.dart';
 import '../../app/theme.dart';
+import 'golden_snitch.dart';
 
 /// Bottom of every page: the Crave brand on the left; who made it, a
 /// portfolio link and "Back to top" on the right. Stacks on phones.
@@ -12,7 +13,12 @@ class SiteFooter extends StatelessWidget {
   static const tagline = 'Campus food delivery by students, for students.';
   static const githubHandle = '@xeyynon';
   static final githubUri = Uri.parse('https://github.com/xeyynon');
+
+  /// The website listed on the developer's GitHub profile (checked
+  /// 2026-12-08).
   static final portfolioUri = Uri.parse('https://suryapratik.vercel.app/');
+
+  /// Secondary text on the charcoal footer (about 7:1 contrast).
   static const muted = Color(0xFFC2C2C2);
 
   @override
@@ -31,6 +37,7 @@ class SiteFooter extends StatelessWidget {
           uri: portfolioUri,
           label: 'Portfolio',
           trailing: Icons.north_east,
+          withSnitch: true,
         ),
         if (wide)
           const SizedBox(
@@ -49,10 +56,12 @@ class SiteFooter extends StatelessWidget {
       ),
       padding: EdgeInsets.symmetric(horizontal: wide ? 48 : 24, vertical: 32),
       child: wide
+          // The link group may wrap onto two lines rather than overflow.
           ? Row(
               children: [
                 const Expanded(child: _Brand()),
                 const SizedBox(width: 24),
+                // Takes its share of the row and sits at the right edge.
                 Flexible(
                   child: Align(alignment: Alignment.centerRight, child: links),
                 ),
@@ -138,7 +147,9 @@ class _MadeBy extends StatelessWidget {
 }
 
 /// A real web link (opens in a new tab; right-click works) styled as text.
-class _FooterLink extends StatelessWidget {
+/// With [withSnitch], kindofUI's golden snitch sits under the label and
+/// beats its wings while the link is hovered or focused.
+class _FooterLink extends StatefulWidget {
   const _FooterLink({
     super.key,
     required this.uri,
@@ -146,6 +157,7 @@ class _FooterLink extends StatelessWidget {
     this.semanticsLabel,
     this.leading,
     this.trailing,
+    this.withSnitch = false,
   });
 
   final Uri uri;
@@ -153,14 +165,25 @@ class _FooterLink extends StatelessWidget {
   final String? semanticsLabel;
   final Widget? leading;
   final IconData? trailing;
+  final bool withSnitch;
+
+  @override
+  State<_FooterLink> createState() => _FooterLinkState();
+}
+
+class _FooterLinkState extends State<_FooterLink> {
+  bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
-    return Link(
-      uri: uri,
+    final button = Link(
+      uri: widget.uri,
       target: LinkTarget.blank,
       builder: (context, followLink) => TextButton(
         onPressed: followLink,
+        onHover: (h) => setState(() => _hovered = h),
+        onFocusChange: (f) => setState(() => _focused = f),
         style: TextButton.styleFrom(
           foregroundColor: Colors.white,
           minimumSize: const Size(48, 48),
@@ -168,24 +191,52 @@ class _FooterLink extends StatelessWidget {
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         child: Semantics(
-          label: semanticsLabel ?? label,
+          label: widget.semanticsLabel ?? widget.label,
           excludeSemantics: true,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (leading != null) ...[
-                leading!,
+              if (widget.leading != null) ...[
+                widget.leading!,
                 const SizedBox(width: 8),
               ],
-              Flexible(child: Text(label)),
-              if (trailing != null) ...[
+              Flexible(child: Text(widget.label)),
+              if (widget.trailing != null) ...[
                 const SizedBox(width: 4),
-                Icon(trailing, size: 14),
+                Icon(widget.trailing, size: 14),
               ],
             ],
           ),
         ),
       ),
+    );
+    if (!widget.withSnitch) return button;
+
+    // Like the original: centred under the label, nudged 4 px left, just
+    // below the text.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        Positioned(
+          left: 0,
+          right: 0,
+          // Hangs just below the label, as in kindofUI (bottom: -9px there
+          // with a 6px-padded link; this button is 48px tall).
+          bottom: -3,
+          child: IgnorePointer(
+            child: Center(
+              child: Transform.translate(
+                offset: const Offset(-4, 0),
+                child: GoldenSnitch(
+                  key: const ValueKey('footer-snitch'),
+                  flapping: _hovered || _focused,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
