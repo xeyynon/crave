@@ -43,6 +43,7 @@ class SiteFooter extends StatelessWidget {
                 label: 'Portfolio',
                 trailing: Icons.north_east,
               ),
+              const _BackToTop(),
             ],
           ),
         ],
@@ -171,6 +172,39 @@ class _FooterLink extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Scrolls the page back to the top (instantly when motion is reduced).
+class _BackToTop extends StatelessWidget {
+  const _BackToTop();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      key: const ValueKey('footer-back-to-top'),
+      onPressed: () {
+        final position = Scrollable.maybeOf(context)?.position;
+        if (position == null) return;
+        if (MediaQuery.disableAnimationsOf(context)) {
+          position.jumpTo(0);
+        } else {
+          position.animateTo(
+            0,
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeOut,
+          );
+        }
+      },
+      style: TextButton.styleFrom(
+        foregroundColor: SiteFooter.muted,
+        minimumSize: const Size(48, 48),
+        textStyle: const TextStyle(fontSize: 16),
+      ),
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.arrow_upward, size: 18),
+      label: const Text('Back to top'),
     );
   }
 }
