@@ -19,6 +19,28 @@ class SiteFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= wideLayoutMinWidth;
 
+    final links = Wrap(
+      alignment: wide ? WrapAlignment.end : WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 20,
+      runSpacing: 8,
+      children: [
+        const _MadeBy(),
+        _FooterLink(
+          key: const ValueKey('footer-portfolio'),
+          uri: portfolioUri,
+          label: 'Portfolio',
+          trailing: Icons.north_east,
+        ),
+        if (wide)
+          const SizedBox(
+            height: 24,
+            child: VerticalDivider(color: Colors.white24, width: 1),
+          ),
+        const _BackToTop(),
+      ],
+    );
+
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -26,28 +48,20 @@ class SiteFooter extends StatelessWidget {
         border: Border(top: BorderSide(color: Colors.white24)),
       ),
       padding: EdgeInsets.symmetric(horizontal: wide ? 48 : 24, vertical: 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _Brand(),
-          const SizedBox(height: 16),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 20,
-            runSpacing: 8,
-            children: [
-              const _MadeBy(),
-              _FooterLink(
-                key: const ValueKey('footer-portfolio'),
-                uri: portfolioUri,
-                label: 'Portfolio',
-                trailing: Icons.north_east,
-              ),
-              const _BackToTop(),
-            ],
-          ),
-        ],
-      ),
+      child: wide
+          ? Row(
+              children: [
+                const Expanded(child: _Brand()),
+                const SizedBox(width: 24),
+                Flexible(
+                  child: Align(alignment: Alignment.centerRight, child: links),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [const _Brand(), const SizedBox(height: 20), links],
+            ),
     );
   }
 }
