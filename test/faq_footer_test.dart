@@ -156,4 +156,58 @@ void main() {
     );
   });
 
-}\n
+  group('golden snitch under Portfolio', () {
+    Future<void> openToFooter(WidgetTester tester) async {
+      await openAt(tester, '/', width: 1280);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('footer-portfolio')),
+        300,
+        scrollable: pageScroll,
+      );
+    }
+
+    bool beating(WidgetTester tester) =>
+        (tester.state(
+              find.byKey(const ValueKey('footer-snitch')),
+            ) as dynamic).isBeating
+            as bool;
+
+    testWidgets('sits under the Portfolio link', (tester) async {
+      await openToFooter(tester);
+      final snitch = tester.getRect(
+        find.byKey(const ValueKey('footer-snitch')),
+      );
+      final label = tester.getRect(
+        find.descendant(
+          of: find.byKey(const ValueKey('footer-portfolio')),
+          matching: find.text('Portfolio'),
+        ),
+      );
+      expect(snitch.size, GoldenSnitch.size);
+      expect(snitch.top, greaterThanOrEqualTo(label.center.dy));
+      // Like kindofUI: centred under the whole link, 4 px left of centre.
+      final link = tester.getRect(
+        find.byKey(const ValueKey('footer-portfolio')),
+      );
+      expect((snitch.center.dx - (link.center.dx - 4)).abs(), lessThan(1));
+    });
+
+    testWidgets('beats its wings while hovered, then stops', (tester) async {
+      await openToFooter(tester);
+      expect(beating(tester), isFalse);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getCenter(find.byKey(const ValueKey('footer-portfolio'))),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(beating(tester), isTrue);
+
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(beating(tester), isFalse);
+    });
+
+  });\n}\n
