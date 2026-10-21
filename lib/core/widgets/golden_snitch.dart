@@ -1,8 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// The golden snitch from kindofUI's footer, redrawn with the same viewBox
-/// coordinates and dark-theme colours.
-class GoldenSnitch extends StatelessWidget {
+/// The golden snitch from kindofUI's footer (xeyynon/kindofUI,
+/// ui-style-atlas.html, `.kf-snitch`), redrawn with the same viewBox
+/// coordinates and dark-theme colours. Wings flap while [flapping] is true,
+/// unless the reader has asked for reduced motion. Purely decorative: hidden
+/// from screen readers.
+class GoldenSnitch extends StatefulWidget {
   const GoldenSnitch({super.key, required this.flapping});
 
   final bool flapping;
@@ -11,10 +16,68 @@ class GoldenSnitch extends StatelessWidget {
   static const size = Size(48, 16);
 
   @override
+  State<GoldenSnitch> createState() => _GoldenSnitchState();
+}
+
+class _GoldenSnitchState extends State<GoldenSnitch>
+    with SingleTickerProviderStateMixin {
+  // Original: kf-beat .19s ease-in-out infinite alternate, 9deg -> -16deg;
+  // back to rest with a .4s ease transition.
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 190),
+  );
+
+  bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(GoldenSnitch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.flapping && !_reduceMotion) {
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    } else if (_controller.isAnimating || _controller.value != 0) {
+      _controller.stop();
+      _controller.animateBack(0, duration: const Duration(milliseconds: 400));
+    }
+  }
+
+  /// Whether the wings are beating right now (tests read this).
+  bool get isBeating => _controller.isAnimating && widget.flapping;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: GoldenSnitch.size,
-      painter: _SnitchPainter(wingRadians: 0),
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_controller.value);
+          // At rest the wings sit level (0deg); while beating they swing
+          // between 9deg and -16deg like the original keyframes.
+          final degrees = _controller.isAnimating || _controller.value != 0
+              ? 9 + (-16 - 9) * t
+              : 0.0;
+          return CustomPaint(
+            size: GoldenSnitch.size,
+            painter: _SnitchPainter(wingRadians: degrees * math.pi / 180),
+          );
+        },
+      ),
     );
   }
 }
@@ -29,6 +92,7 @@ class _SnitchPainter extends CustomPainter {
   static const _edge = Color(0xFFF2F0E9);
   static const _shade = Color(0xFF0B0C0F);
 
+  // Rib segments from the original path (M x1 y1 L x2 y2, repeated).
   static const _ribs = [
     [75.97, 29.69, 73.47, 36.77],
     [79.89, 29.08, 77.39, 38.1],
@@ -45,17 +109,19 @@ class _SnitchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // viewBox="0 4 120 40" scaled into the widget.
     canvas.save();
     canvas.scale(size.width / 120, size.height / 40);
     canvas.translate(0, -4);
 
-    _wing(canvas);
-    canvas.save();
+    _wing(canvas); // right wing
+    canvas.save(); // left wing: mirror of the right one
     canvas.translate(120, 0);
     canvas.scale(-1, 1);
     _wing(canvas);
     canvas.restore();
 
+    // Body: radial gold (cx 38%, cy 30%, r 75% of the ball's box).
     const centre = Offset(60, 34);
     const radius = 13.0;
     final box = Rect.fromCircle(center: centre, radius: radius);
@@ -92,6 +158,7 @@ class _SnitchPainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// One wing, rotated about its root at (72, 30).
   void _wing(Canvas canvas) {
     canvas.save();
     canvas.translate(72, 30);
