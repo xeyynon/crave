@@ -122,4 +122,38 @@ void main() {
     expect(footerBottom, 844);
   });
 
+  testWidgets('"Back to top" scrolls the page to the top', (tester) async {
+    await openAt(tester, '/');
+    final back = find.byKey(const ValueKey('footer-back-to-top'));
+    await tester.scrollUntilVisible(back, 300, scrollable: pageScroll);
+    final position = tester.state<ScrollableState>(pageScroll).position;
+    expect(position.pixels, greaterThan(0));
+
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+  });
+
+  testWidgets('screen readers hear "GitHub @xeyynon" for the profile link', (
+    tester,
+  ) async {
+    await openAt(tester, '/');
+    final handle = tester.ensureSemantics();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('footer-github')),
+      300,
+      scrollable: pageScroll,
+    );
+    expect(find.bySemanticsLabel('GitHub @xeyynon'), findsOneWidget);
+    handle.dispose();
+  });
+
+  test('footer links go to GitHub and the portfolio over https', () {
+    expect(SiteFooter.githubUri.toString(), 'https://github.com/xeyynon');
+    expect(
+      SiteFooter.portfolioUri.toString(),
+      'https://suryapratik.vercel.app/',
+    );
+  });
+
 }\n
