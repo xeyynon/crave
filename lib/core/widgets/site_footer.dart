@@ -31,11 +31,19 @@ class SiteFooter extends StatelessWidget {
         children: [
           const _Brand(),
           const SizedBox(height: 16),
-          _FooterLink(
-            key: const ValueKey('footer-portfolio'),
-            uri: portfolioUri,
-            label: 'Portfolio',
-            trailing: Icons.north_east,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 20,
+            runSpacing: 8,
+            children: [
+              const _MadeBy(),
+              _FooterLink(
+                key: const ValueKey('footer-portfolio'),
+                uri: portfolioUri,
+                label: 'Portfolio',
+                trailing: Icons.north_east,
+              ),
+            ],
           ),
         ],
       ),
@@ -75,6 +83,39 @@ class _Brand extends StatelessWidget {
         Text(
           SiteFooter.tagline,
           style: textTheme.bodyLarge?.copyWith(color: SiteFooter.muted),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Made by [GitHub mark] @xeyynon", the handle linking to GitHub.
+class _MadeBy extends StatelessWidget {
+  const _MadeBy();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          'Made by',
+          style: textTheme.bodyLarge?.copyWith(color: SiteFooter.muted),
+        ),
+        const SizedBox(width: 4),
+        _FooterLink(
+          key: const ValueKey('footer-github'),
+          uri: SiteFooter.githubUri,
+          label: SiteFooter.githubHandle,
+          semanticsLabel: 'GitHub ${SiteFooter.githubHandle}',
+          leading: Image.asset(
+            'assets/brand/github-mark.png',
+            width: 20,
+            height: 20,
+            color: Colors.white,
+            excludeFromSemantics: true,
+          ),
         ),
       ],
     );
