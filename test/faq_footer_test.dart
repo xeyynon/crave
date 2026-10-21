@@ -227,4 +227,14 @@ void main() {
       expect(beating(tester), isFalse);
     });
 
-  });\n}\n
+    testWidgets('is hidden from screen readers', (tester) async {
+      await openToFooter(tester);
+      final handle = tester.ensureSemantics();
+      final node = tester.getSemantics(
+        find.byKey(const ValueKey('footer-snitch')),
+      );
+      expect(node.label, isNot(contains('snitch')));
+      handle.dispose();
+    });
+  });
+}
