@@ -1,7 +1,9 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:crave/app/app.dart';
+import 'package:crave/core/widgets/golden_snitch.dart';
 import 'package:crave/core/widgets/site_footer.dart';
 import 'package:crave/features/home/widgets/faq_section.dart';
 import 'package:crave/features/home/widgets/join_section.dart';
@@ -89,22 +91,27 @@ void main() {
   });
 
   for (final path in ['/', '/order', '/signup', '/survey', '/no-such-page']) {
-    testWidgets('footer is on $path with all links', (tester) async {
-      await openAt(tester, path);
-      final credit = find.text(SiteFooter.credit);
-      await tester.scrollUntilVisible(credit, 300, scrollable: pageScroll);
-
-      for (final link in SiteFooter.links) {
-        expect(
-          find.descendant(
-            of: find.byType(SiteFooter),
-            matching: find.text(link.label),
-          ),
-          findsOneWidget,
+    for (final width in const [1280.0, 360.0]) {
+      testWidgets('footer is on $path at ${width}px with brand and links', (
+        tester,
+      ) async {
+        await openAt(tester, path, width: width);
+        final footer = find.byType(SiteFooter);
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('footer-back-to-top')),
+          300,
+          scrollable: pageScroll,
         );
-      }
-      expect(tester.takeException(), isNull);
-    });
+        Finder inFooter(Finder f) => find.descendant(of: footer, matching: f);
+        expect(inFooter(find.text('Crave')), findsOneWidget);
+        expect(inFooter(find.text(SiteFooter.tagline)), findsOneWidget);
+        expect(inFooter(find.text('Made by')), findsOneWidget);
+        expect(inFooter(find.text(SiteFooter.githubHandle)), findsOneWidget);
+        expect(inFooter(find.text('Portfolio')), findsOneWidget);
+        expect(inFooter(find.text('Back to top')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   testWidgets('footer sits at the bottom of the window on a short page', (
@@ -115,13 +122,4 @@ void main() {
     expect(footerBottom, 844);
   });
 
-  test('footer links are web or email addresses', () {
-    for (final link in SiteFooter.links) {
-      expect(
-        ['https', 'mailto'],
-        contains(link.uri.scheme),
-        reason: link.label,
-      );
-    }
-  });
-}
+}\n
