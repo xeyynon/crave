@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:crave/app/theme.dart';
+import 'package:crave/core/widgets/site_footer.dart';
 
 /// WCAG contrast ratio between two opaque colours (1 to 21).
 double contrast(Color a, Color b) {
@@ -29,6 +30,10 @@ void main() {
     'error label in a hovered text box': (s.onErrorContainer, hoveredFill),
     'typed text in a hovered text box': (s.onSurface, hoveredFill),
     'footer credit on the footer': (Colors.white, CraveColors.charcoal),
+    'footer secondary text on the footer': (
+      SiteFooter.muted,
+      CraveColors.charcoal,
+    ),
   };
 
   for (final entry in pairs.entries) {
