@@ -210,4 +210,21 @@ void main() {
       expect(beating(tester), isFalse);
     });
 
+    testWidgets('stays still when reduced motion is on', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await openToFooter(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getCenter(find.byKey(const ValueKey('footer-portfolio'))),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(beating(tester), isFalse);
+    });
+
   });\n}\n
