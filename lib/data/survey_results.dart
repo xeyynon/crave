@@ -62,5 +62,14 @@ abstract final class SurveyResults {
         SurveyAnswer('No, I wouldn’t be interested', 3),
       ],
     ),
+    SurveyQuestion(
+      'How important is it for you to know the person delivering your food?',
+      [
+        SurveyAnswer('Very important', 2),
+        SurveyAnswer('Somewhat important', 10),
+        SurveyAnswer('Not important at all', 1),
+        SurveyAnswer('Doesn’t matter as long as I get my food', 3),
+      ],
+    ),
   ];
 }
