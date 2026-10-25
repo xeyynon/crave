@@ -80,5 +80,16 @@ abstract final class SurveyResults {
         SurveyAnswer('No, I would prefer professional delivery services', 0),
       ],
     ),
+    SurveyQuestion(
+      'If Crave was launched, how often do you think you would use the '
+      'service?',
+      [
+        SurveyAnswer('Daily', 2),
+        SurveyAnswer('2-3 times a week', 9),
+        SurveyAnswer('Once a week', 2),
+        SurveyAnswer('Occasionally (once or twice a month)', 2),
+        SurveyAnswer('Never', 1),
+      ],
+    ),
   ];
 }
