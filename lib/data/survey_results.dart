@@ -32,5 +32,15 @@ abstract final class SurveyResults {
       ],
       pickAllThatApply: true,
     ),
+    SurveyQuestion(
+      'Would you be interested in using a peer-to-peer delivery system like '
+      'Crave to get food from the food street?',
+      [
+        SurveyAnswer('Yes, definitely', 11),
+        SurveyAnswer('Maybe', 3),
+        SurveyAnswer('No, I prefer going myself', 1),
+        SurveyAnswer("No, I don't eat food from the food street", 1),
+      ],
+    ),
   ];
 }
