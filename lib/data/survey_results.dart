@@ -42,5 +42,16 @@ abstract final class SurveyResults {
         SurveyAnswer("No, I don't eat food from the food street", 1),
       ],
     ),
+    SurveyQuestion(
+      'How much would you be willing to pay for food delivery from the food '
+      'street to your hostel?',
+      [
+        SurveyAnswer('Less than ₹10', 5),
+        SurveyAnswer('₹10 - ₹20', 7),
+        SurveyAnswer('₹20 - ₹30', 0),
+        SurveyAnswer('More than ₹30', 3),
+        SurveyAnswer('I wouldn’t pay for delivery', 1),
+      ],
+    ),
   ];
 }
