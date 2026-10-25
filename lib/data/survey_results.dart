@@ -20,5 +20,17 @@ abstract final class SurveyResults {
         SurveyAnswer('Never', 0),
       ],
     ),
+    SurveyQuestion(
+      'What prevents you from going to the food street regularly?',
+      [
+        SurveyAnswer('Long lines', 4),
+        SurveyAnswer('Distance from my hostel', 8),
+        SurveyAnswer('Lack of time', 3),
+        SurveyAnswer('Poor food quality/variety', 3),
+        SurveyAnswer('Preference for cooking/eating in my hostel', 7),
+        SurveyAnswer('Other', 4),
+      ],
+      pickAllThatApply: true,
+    ),
   ];
 }
