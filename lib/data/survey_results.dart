@@ -71,5 +71,14 @@ abstract final class SurveyResults {
         SurveyAnswer('Doesn’t matter as long as I get my food', 3),
       ],
     ),
+    SurveyQuestion(
+      'Would you feel comfortable trusting a fellow student to deliver your '
+      'food?',
+      [
+        SurveyAnswer('Yes, I trust my fellow students', 11),
+        SurveyAnswer('Maybe, depending on who it is', 5),
+        SurveyAnswer('No, I would prefer professional delivery services', 0),
+      ],
+    ),
   ];
 }
