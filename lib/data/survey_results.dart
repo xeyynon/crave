@@ -103,5 +103,14 @@ abstract final class SurveyResults {
         SurveyAnswer('Other', 0),
       ],
     ),
+    SurveyQuestion(
+      'Would you be comfortable with Crave providing real-time tracking of '
+      'your order?',
+      [
+        SurveyAnswer("Yes, it's a must have feature", 8),
+        SurveyAnswer("Yes, but it's not necessary", 8),
+        SurveyAnswer("No, I don't need this feature", 0),
+      ],
+    ),
   ];
 }
