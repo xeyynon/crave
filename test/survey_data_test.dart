@@ -10,4 +10,10 @@ void main() {
     expect(SurveyResults.responses, 16);
   });
 
+  test('every one-answer question adds up to exactly 16', () {
+    for (final q in results.where((q) => !q.pickAllThatApply)) {
+      expect(q.totalPicks, SurveyResults.responses, reason: q.text);
+    }
+  });
+
 }
