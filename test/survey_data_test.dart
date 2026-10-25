@@ -16,4 +16,21 @@ void main() {
     }
   });
 
+  test('"pick all that apply" counts never exceed 16 per answer', () {
+    final multi = results.where((q) => q.pickAllThatApply).toList();
+    expect(multi, hasLength(1), reason: 'only question 2 is a checkbox');
+    for (final a in multi.single.answers) {
+      expect(a.count, inInclusiveRange(0, SurveyResults.responses));
+    }
+  });
+
+  test('no count is negative and every question has answers', () {
+    for (final q in results) {
+      expect(q.answers, isNotEmpty, reason: q.text);
+      for (final a in q.answers) {
+        expect(a.count, greaterThanOrEqualTo(0), reason: a.label);
+      }
+    }
+  });
+
 }
