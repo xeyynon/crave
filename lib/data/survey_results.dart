@@ -53,5 +53,14 @@ abstract final class SurveyResults {
         SurveyAnswer('I wouldn’t pay for delivery', 1),
       ],
     ),
+    SurveyQuestion(
+      'Would you be willing to deliver food to others in your hostel for a '
+      'small fee?',
+      [
+        SurveyAnswer('Yes, I would', 8),
+        SurveyAnswer('Maybe, if the payment is attractive', 5),
+        SurveyAnswer('No, I wouldn’t be interested', 3),
+      ],
+    ),
   ];
 }
