@@ -91,5 +91,17 @@ abstract final class SurveyResults {
         SurveyAnswer('Never', 1),
       ],
     ),
+    SurveyQuestion(
+      'What is the most important factor for you when using a food delivery '
+      'service?',
+      [
+        SurveyAnswer('Speed of delivery', 9),
+        SurveyAnswer('Low delivery fee', 4),
+        SurveyAnswer('Reliability of the delivery person', 0),
+        SurveyAnswer('Quality of food', 0),
+        SurveyAnswer('Convenience', 3),
+        SurveyAnswer('Other', 0),
+      ],
+    ),
   ];
 }
