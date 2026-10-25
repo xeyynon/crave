@@ -33,4 +33,11 @@ void main() {
     }
   });
 
+  test('nothing personal is in the data: no emails or roll numbers', () {
+    final all = [
+      for (final q in results) ...[q.text, for (final a in q.answers) a.label],
+    ].join('\n');
+    expect(all, isNot(contains('@')));
+    expect(RegExp(r'\d{2}[A-Za-z]{3}\d{4}').hasMatch(all), isFalse);
+  });
 }
