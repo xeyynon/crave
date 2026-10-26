@@ -54,7 +54,7 @@ class SiteFooter extends StatelessWidget {
         color: CraveColors.charcoal,
         border: Border(top: BorderSide(color: Colors.white24)),
       ),
-      padding: EdgeInsets.symmetric(horizontal: wide ? 48 : 24, vertical: 32),
+      padding: EdgeInsets.symmetric(horizontal: wide ? 48 : 24, vertical: 16),
       child: wide
           // The link group may wrap onto two lines rather than overflow.
           ? Row(
@@ -69,7 +69,7 @@ class SiteFooter extends StatelessWidget {
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [const _Brand(), const SizedBox(height: 20), links],
+              children: [const _Brand(), const SizedBox(height: 8), links],
             ),
     );
   }
@@ -89,24 +89,24 @@ class _Brand extends StatelessWidget {
           children: [
             Image.asset(
               'assets/brand/logo.png',
-              width: 36,
-              height: 36,
+              width: 28,
+              height: 28,
               excludeFromSemantics: true,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Text(
               'Crave',
-              style: textTheme.headlineSmall?.copyWith(
+              style: textTheme.titleLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 2),
         Text(
           SiteFooter.tagline,
-          style: textTheme.bodyLarge?.copyWith(color: SiteFooter.muted),
+          style: textTheme.bodyMedium?.copyWith(color: SiteFooter.muted),
         ),
       ],
     );
@@ -125,7 +125,7 @@ class _MadeBy extends StatelessWidget {
       children: [
         Text(
           'Made by',
-          style: textTheme.bodyLarge?.copyWith(color: SiteFooter.muted),
+          style: textTheme.bodyMedium?.copyWith(color: SiteFooter.muted),
         ),
         const SizedBox(width: 4),
         _FooterLink(
@@ -188,7 +188,7 @@ class _FooterLinkState extends State<_FooterLink> {
           foregroundColor: Colors.white,
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
         ),
         child: Semantics(
           label: widget.semanticsLabel ?? widget.label,
@@ -265,7 +265,7 @@ class _BackToTop extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: SiteFooter.muted,
         minimumSize: const Size(48, 48),
-        textStyle: const TextStyle(fontSize: 16),
+        textStyle: const TextStyle(fontSize: 15),
       ),
       iconAlignment: IconAlignment.end,
       icon: const Icon(Icons.arrow_upward, size: 18),
