@@ -122,6 +122,16 @@ void main() {
     expect(footerBottom, 844);
   });
 
+  testWidgets('footer stays slim on desktop (one row, under 100 px)', (
+    tester,
+  ) async {
+    // 1600 px: the test font is far wider than Roboto, so at 1280 the links
+    // wrap in tests while they fit on one row in a real browser (about 84 px
+    // tall at 1280, measured 2026-12-08).
+    await openAt(tester, '/order', width: 1600);
+    expect(tester.getSize(find.byType(SiteFooter)).height, lessThan(100));
+  });
+
   testWidgets('"Back to top" scrolls the page to the top', (tester) async {
     await openAt(tester, '/');
     final back = find.byKey(const ValueKey('footer-back-to-top'));
