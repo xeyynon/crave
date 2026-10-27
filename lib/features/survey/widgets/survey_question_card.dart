@@ -36,9 +36,23 @@ class SurveyQuestionCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Text(
-          '$number. ${question.text}',
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                '$number. ${question.text}',
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            if (question.pickAllThatApply) ...[
+              const SizedBox(height: 4),
+              Text(pickAllNote, style: textTheme.bodyMedium),
+            ],
+          ],
         ),
       ),
     );
