@@ -52,8 +52,36 @@ class SurveyQuestionCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(pickAllNote, style: textTheme.bodyMedium),
             ],
+            const SizedBox(height: 12),
+            for (final a in question.answers)
+              _AnswerRow(answer: a, responses: responses),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AnswerRow extends StatelessWidget {
+  const _AnswerRow({required this.answer, required this.responses});
+
+  final SurveyAnswer answer;
+  final int responses;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(answer.label, style: textTheme.bodyLarge)),
+          const SizedBox(width: 12),
+          Text(
+            '${answer.count}',
+            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
       ),
     );
   }
