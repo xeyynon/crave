@@ -78,4 +78,13 @@ void main() {
     expect(find.text(SurveyQuestionCard.pickAllNote), findsNothing);
   });
 
+  testWidgets('screen readers hear each answer with its count', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await showCard(tester, q1);
+    expect(find.bySemanticsLabel('Daily: 5 of 16 people'), findsOneWidget);
+    expect(find.bySemanticsLabel('Never: 0 of 16 people'), findsOneWidget);
+    handle.dispose();
+  });
 }
