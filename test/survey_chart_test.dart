@@ -50,4 +50,19 @@ void main() {
     expect(find.text('0'), findsOneWidget);
   });
 
+  testWidgets('bar length is the count out of 16', (tester) async {
+    await showCard(tester, q1);
+    final full = tester
+        .getSize(
+          find
+              .ancestor(
+                of: find.byKey(const ValueKey('survey-bar:Daily')),
+                matching: find.byType(Container),
+              )
+              .first,
+        )
+        .width;
+    // 2-3 times a week: 8 of 16 -> half the track.
+    expect(barWidth(tester, '2-3 times a week'), closeTo(full * 8 / 16, 0.5));
+  });
 }
