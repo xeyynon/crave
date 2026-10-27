@@ -92,4 +92,15 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('every question fits at 360 px, text size 1.0', (tester) async {
+    for (var i = 0; i < SurveyResults.questions.length; i++) {
+      await showCard(
+        tester,
+        SurveyResults.questions[i],
+        number: i + 1,
+        width: 360,
+      );
+      expect(tester.takeException(), isNull, reason: 'question ${i + 1}');
+    }
+  });
 }
