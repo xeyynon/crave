@@ -85,6 +85,11 @@ void main() {
     await showCard(tester, q1);
     expect(find.bySemanticsLabel('Daily: 5 of 16 people'), findsOneWidget);
     expect(find.bySemanticsLabel('Never: 0 of 16 people'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('1. ${q1.text}')),
+      isSemantics(isHeader: true),
+    );
     handle.dispose();
   });
+
 }
