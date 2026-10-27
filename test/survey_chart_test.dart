@@ -68,4 +68,14 @@ void main() {
     expect(barWidth(tester, 'Never'), 0, reason: 'nobody chose it');
   });
 
+  testWidgets('"pick more than one" note only on the checkbox question', (
+    tester,
+  ) async {
+    await showCard(tester, q2, number: 2);
+    expect(find.text(SurveyQuestionCard.pickAllNote), findsOneWidget);
+
+    await showCard(tester, q1);
+    expect(find.text(SurveyQuestionCard.pickAllNote), findsNothing);
+  });
+
 }
