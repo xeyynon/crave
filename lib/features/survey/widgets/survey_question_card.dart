@@ -71,6 +71,8 @@ class _AnswerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final share = responses == 0 ? 0.0 : answer.count / responses;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -84,12 +86,32 @@ class _AnswerRow extends StatelessWidget {
                 child: Container(
                   height: 12,
                   color: SurveyQuestionCard.track,
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    key: ValueKey('survey-bar:${answer.label}'),
+                    widthFactor: share.clamp(0.0, 1.0),
+                    heightFactor: 1,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: CraveColors.charcoal,
+                        borderRadius: BorderRadius.horizontal(
+                          right: Radius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                '${answer.count}',
-                style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 24),
+                child: Text(
+                  '${answer.count}',
+                  textAlign: TextAlign.end,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
