@@ -73,13 +73,25 @@ class _AnswerRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: Text(answer.label, style: textTheme.bodyLarge)),
-          const SizedBox(width: 12),
-          Text(
-            '${answer.count}',
-            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+          Text(answer.label, style: textTheme.bodyLarge),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 12,
+                  color: SurveyQuestionCard.track,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '${answer.count}',
+                style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ],
           ),
         ],
       ),
