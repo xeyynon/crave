@@ -38,6 +38,23 @@ void main() {
     'survey text on its white card': (s.onSurface, Colors.white),
   };
 
+  // Bars aren't text: they need 3:1 (WCAG non-text contrast) against what
+  // they sit on.
+  final shapes = {
+    'survey bar on the white card': (CraveColors.charcoal, Colors.white),
+    'survey bar on its empty track': (
+      CraveColors.charcoal,
+      SurveyQuestionCard.track,
+    ),
+  };
+
+  for (final entry in shapes.entries) {
+    test('${entry.key} stands out (3:1 or more)', () {
+      final (shape, background) = entry.value;
+      expect(contrast(shape, background), greaterThanOrEqualTo(3));
+    });
+  }
+
   for (final entry in pairs.entries) {
     test('${entry.key} is readable (4.5:1 or more)', () {
       final (text, background) = entry.value;
