@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:crave/app/theme.dart';
 import 'package:crave/core/widgets/site_footer.dart';
+import 'package:crave/features/survey/widgets/survey_question_card.dart';
 
 /// WCAG contrast ratio between two opaque colours (1 to 21).
 double contrast(Color a, Color b) {
@@ -34,6 +35,7 @@ void main() {
       SiteFooter.muted,
       CraveColors.charcoal,
     ),
+    'survey text on its white card': (s.onSurface, Colors.white),
   };
 
   for (final entry in pairs.entries) {
