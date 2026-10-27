@@ -26,6 +26,21 @@ class SurveyQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text('$number. ${question.text}');
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: CraveColors.charcoal),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          '$number. ${question.text}',
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
   }
 }
