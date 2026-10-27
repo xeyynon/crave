@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:crave/app/theme.dart';
+import 'package:crave/data/survey_results.dart';
+import 'package:crave/features/survey/widgets/survey_question_card.dart';
+import 'package:crave/models/survey.dart';
+
+import 'helpers.dart';
+
+Future<void> showCard(
+  WidgetTester tester,
+  SurveyQuestion q, {
+  int number = 1,
+  double width = 390,
+}) async {
+  useWidth(tester, width, height: 2000);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: craveTheme,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: SurveyQuestionCard(
+            number: number,
+            question: q,
+            responses: SurveyResults.responses,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+double barWidth(WidgetTester tester, String label) =>
+    tester.getSize(find.byKey(ValueKey('survey-bar:$label'))).width;
+
+void main() {
+  final q1 = SurveyResults.questions[0];
+  final q2 = SurveyResults.questions[1];
+
+  testWidgets('shows the numbered question, every answer and its count', (
+    tester,
+  ) async {
+    await showCard(tester, q1);
+    expect(find.text('1. ${q1.text}'), findsOneWidget);
+    for (final a in q1.answers) {
+      expect(find.text(a.label), findsOneWidget);
+    }
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+  });
+
+}
