@@ -132,4 +132,32 @@ void main() {
       Routes.orders,
     ]);
   });
+
+  testWidgets('current header link is bold and white, not underlined', (
+    tester,
+  ) async {
+    useWidth(tester, 1280);
+    await tester.pumpWidget(const CraveApp());
+    await tester.pumpAndSettle();
+
+    TextStyle styleOf(String label) => tester
+        .widget<DefaultTextStyle>(
+          find
+              .ancestor(
+                of: headerLink(label),
+                matching: find.byType(DefaultTextStyle),
+              )
+              .first,
+        )
+        .style;
+
+    final home = styleOf('Home');
+    expect(home.fontWeight, FontWeight.bold);
+    expect(home.color, Colors.white);
+    expect(home.decoration, anyOf(isNull, TextDecoration.none));
+
+    final other = styleOf('Order now');
+    expect(other.fontWeight, isNot(FontWeight.bold));
+    expect(other.decoration, anyOf(isNull, TextDecoration.none));
+  });
 }

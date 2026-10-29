@@ -152,10 +152,8 @@ class _HeaderLink extends StatelessWidget {
           style: TextButton.styleFrom(
             foregroundColor: current ? Colors.white : CraveColors.yellow,
             padding: const EdgeInsets.symmetric(horizontal: _linkPadding),
-            textStyle: _linkTextStyle(context, current: current).copyWith(
-              decoration: current ? TextDecoration.underline : null,
-              decorationColor: Colors.white,
-            ),
+            // Current page: bold and white (others yellow); no underline.
+            textStyle: _linkTextStyle(context, current: current),
           ),
           child: Text(label),
         ),
