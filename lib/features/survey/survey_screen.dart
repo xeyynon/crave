@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/scroll_page.dart';
+import '../../data/survey_results.dart';
 
-/// Survey results. The original results file holds respondents' contact
-/// details, so it is neither bundled nor linked (DEC-014).
+/// Survey results: counts per answer, counted from the response sheets.
 class SurveyScreen extends StatelessWidget {
   const SurveyScreen({super.key});
 
   static const intro =
-      'We ran a campus survey on student preferences for campus food '
-      'delivery.';
+      '${SurveyResults.responses} people answered the Crave survey on campus '
+      // Non-breaking space: keeps "8 November" on one line.
+      'food delivery (responses up to 8\u00A0November 2024).';
 
   static const notPublished =
       'The results aren\'t published here yet. The original results file '
