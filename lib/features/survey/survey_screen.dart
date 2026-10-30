@@ -5,13 +5,15 @@ import '../../data/survey_results.dart';
 import 'widgets/survey_question_card.dart';
 
 /// Survey results: counts per answer, counted from the response sheets.
+/// The original results file holds respondents' contact details, so it is
+/// neither bundled nor linked (DEC-014); only the counts are shown.
 class SurveyScreen extends StatelessWidget {
   const SurveyScreen({super.key});
 
   static const intro =
       '${SurveyResults.responses} people answered the Crave survey on campus '
       // Non-breaking space: keeps "8 November" on one line.
-      'food delivery (responses up to 8\u00A0November 2024).';
+      'food delivery (responses up to 8 November 2024).';
 
   static const privacy =
       'Only the counts are shown. Names, email addresses and answers typed '
@@ -58,7 +60,7 @@ class SurveyScreen extends StatelessWidget {
                   style: textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 24),
-                for (final (i, q) in SurveyResults.questions.take(5).indexed) ...[
+                for (final (i, q) in SurveyResults.questions.indexed) ...[
                   if (i > 0) const SizedBox(height: 16),
                   SurveyQuestionCard(
                     key: ValueKey('survey-q${i + 1}'),
