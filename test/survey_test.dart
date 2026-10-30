@@ -57,4 +57,17 @@ void main() {
     expect(find.byType(OutlinedButton), findsNothing);
   });
 
+  test('no part of the app points to the survey PDF', () {
+    // The PDF holds respondents' email addresses (checked 2026-12-08).
+    final hits = <String>[];
+    for (final dir in ['lib', 'web']) {
+      for (final f in Directory(
+        dir,
+      ).listSync(recursive: true).whereType<File>()) {
+        if (!f.path.endsWith('.dart') && !f.path.endsWith('.html')) continue;
+        if (f.readAsStringSync().contains('survey.pdf')) hits.add(f.path);
+      }
+    }
+    expect(hits, isEmpty);
+  });
 }
