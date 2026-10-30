@@ -49,7 +49,7 @@ void main() {
 
     await tester.tap(headerLink('Survey results'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('survey-not-published')), findsOneWidget);
+    expect(find.byKey(const ValueKey('survey-intro')), findsOneWidget);
 
     await tester.tap(find.byTooltip('Crave home'));
     await tester.pumpAndSettle();
