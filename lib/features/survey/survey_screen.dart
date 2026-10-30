@@ -20,11 +20,6 @@ class SurveyScreen extends StatelessWidget {
       'With ${SurveyResults.responses} responses, these numbers show what '
       'this group thought, not the whole campus.';
 
-  static const notPublished =
-      'The results aren\'t published here yet. The original results file '
-      'includes respondents\' contact details, so it needs a version '
-      'without them first.';
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -51,15 +46,15 @@ class SurveyScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   intro,
+                  key: const ValueKey('survey-intro'),
                   textAlign: TextAlign.center,
                   style: textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Text(
-                  notPublished,
-                  key: const ValueKey('survey-not-published'),
+                  '$privacy $sampleSize',
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge,
+                  style: textTheme.bodyMedium,
                 ),
               ],
             ),
