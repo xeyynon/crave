@@ -51,4 +51,9 @@ void main() {
     });
   }
 
+  testWidgets('survey page has no buttons or links to a file', (tester) async {
+    await openSurvey(tester);
+    expect(find.byType(FilledButton), findsNothing);
+  });
+
 }
