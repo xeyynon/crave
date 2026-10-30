@@ -30,4 +30,18 @@ void main() {
     expect(SurveyScreen.intro, startsWith('16 people answered'));
   });
 
+  testWidgets('all 10 questions are on the page at 390.0px', (tester) async {
+    await openSurvey(tester, width: 390.0);
+    for (var i = 1; i <= SurveyResults.questions.length; i++) {
+      final card = find.byKey(ValueKey('survey-q$i'));
+      await tester.scrollUntilVisible(card, 300, scrollable: pageScroll);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('$i. ${SurveyResults.questions[i - 1].text}'),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
 }
