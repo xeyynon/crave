@@ -30,10 +30,9 @@ class SurveyScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return ScrollPage(
-      centered: true,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: 720),
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
