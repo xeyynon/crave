@@ -12,6 +12,14 @@ class SurveyScreen extends StatelessWidget {
       // Non-breaking space: keeps "8 November" on one line.
       'food delivery (responses up to 8\u00A0November 2024).';
 
+  static const privacy =
+      'Only the counts are shown. Names, email addresses and answers typed '
+      'under "Other" are left out.';
+
+  static const sampleSize =
+      'With ${SurveyResults.responses} responses, these numbers show what '
+      'this group thought, not the whole campus.';
+
   static const notPublished =
       'The results aren\'t published here yet. The original results file '
       'includes respondents\' contact details, so it needs a version '
