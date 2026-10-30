@@ -46,6 +46,9 @@ void main() {
           findsOneWidget,
         );
       }
+      expect(find.byType(SurveyQuestionCard), findsWidgets);
+      expect(tester.takeException(), isNull);
     });
   }
+
 }
