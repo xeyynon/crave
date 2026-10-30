@@ -23,5 +23,11 @@ void main() {
   ) async {
     await openSurvey(tester);
     expect(find.text(SurveyScreen.intro), findsOneWidget);
+    expect(
+      find.text('${SurveyScreen.privacy} ${SurveyScreen.sampleSize}'),
+      findsOneWidget,
+    );
+    expect(SurveyScreen.intro, startsWith('16 people answered'));
   });
+
 }
