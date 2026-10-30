@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/widgets/scroll_page.dart';
 import '../../data/survey_results.dart';
+import 'widgets/survey_question_card.dart';
 
 /// Survey results: counts per answer, counted from the response sheets.
 class SurveyScreen extends StatelessWidget {
@@ -56,6 +57,16 @@ class SurveyScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium,
                 ),
+                const SizedBox(height: 24),
+                for (final (i, q) in SurveyResults.questions.take(5).indexed) ...[
+                  if (i > 0) const SizedBox(height: 16),
+                  SurveyQuestionCard(
+                    key: ValueKey('survey-q${i + 1}'),
+                    number: i + 1,
+                    question: q,
+                    responses: SurveyResults.responses,
+                  ),
+                ],
               ],
             ),
           ),
