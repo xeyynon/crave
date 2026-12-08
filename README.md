@@ -51,12 +51,13 @@ they are not deployed.
 | Placing an order | Goes through with nothing chosen; the summary reads "Selected Items: ..." with a random order number and "30 minutes" | Can't continue until items and a hostel are chosen; exact totals; clearly marked demo reference, no invented delivery time |
 | Tracking | Fixed list of steps and a "[Map Tracking Simulation]" placeholder | Step-by-step demo tracker that only moves when you press a button |
 | Sign-up | Says "successfully signed up" for any input (e.g. a one-character password) and keeps nothing | Checks every field, says plainly it's a demo, keeps your details (never the password) and lets you edit or remove them |
+| Survey results | The full response sheets as an embedded PDF, including each respondent's email address | Counts for each of the 10 questions as bar charts (16 responses); no names or email addresses |
 | Saving | Nothing survives a reload | Order in progress, last 20 demo orders and sign-up details survive a reload (browser storage only) |
 | Footer | Instagram, LinkedIn and Gmail icons that fail to load | Made by @xeyynon, portfolio link, Back to top |
 | Requests to other servers | Footer icons from `i.ibb.co` (failing) | None: fonts and the rendering engine are served by the site itself |
 | Accessibility | Some labels (sign-up form, menu links); not tested | Screen-reader labels, keyboard use, colour contrast and large text sizes are covered by tests |
-| Automated tests | None | 258 |
-| Code size | 1,163 lines in 8 files | 4,030 lines of Dart in 37 files, plus 3,085 lines of tests |
+| Automated tests | None | 275 |
+| Code size | 1,163 lines in 8 files | 4,321 lines of Dart in 40 files, plus 3,294 lines of tests |
 | First load (measured locally, nothing cached, 2026-12-08) | 6 requests, about 321 KB (mostly the 304 KB logo) | 18 requests, about 9.4 MB (mostly Flutter's rendering engine) |
 | Build step | None: the files are the site | `flutter build web` |
 
@@ -109,7 +110,7 @@ flutter analyze
 flutter test
 ```
 
-The 258 tests are Flutter widget and unit tests; they don't drive a real browser. Besides
+The 275 tests are Flutter widget and unit tests; they don't drive a real browser. Besides
 the features above they check that every page fits at phone and desktop widths and at
 1x, 1.5x and 2x text size, that text colours meet the 4.5:1 contrast minimum, and that
 the password never reaches storage.
@@ -141,7 +142,7 @@ HTML files instead of the app.
 
 - No backend: everything is a demo, and data stays in one browser.
 - Sample menu and prices, shown in $ as on the original site.
-- Survey results are not published (the page explains why).
+- Survey results are shown as counts only (16 responses); the response sheets themselves are not published.
 - Checked in Chrome only, not in Safari or on real phones.
 - An `android/` folder exists from project setup, but only the web target is built
   and tested.
